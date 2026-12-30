@@ -18,6 +18,7 @@ const {
   normalizeImdbId,
   normalizeSearchQueryText,
   inferExtCatFromTorznabCat,
+  toSeasonPackQuery,
   extractSearchInputs,
   buildSearchQuery,
   buildBrowsePath
@@ -354,56 +355,40 @@ async function searchTorznabItems(req, searchParams) {
   const primaryRes = await fetchBrowse(q, imdbId, primaryFilters);
   let parsed = parseResults(primaryRes.html, req, primaryRes.baseUrl).map(it => (imdbId ? { ...it, imdbId } : it));
 
+  const fetchMore = async (moreQ, moreImdbId) => {
+    try {
+      const r = await fetchBrowse(moreQ, moreImdbId, primaryFilters);
+      return parseResults(r.html, req, r.baseUrl).map(it => (moreImdbId ? { ...it, imdbId: moreImdbId } : it));
+    } catch (e) {
+      warn("[api] secondary fetch ignored:", e.message || e);
+      return [];
+    }
+  };
+
+  // Season packs are often named "Season 2" instead of "S02"
+  const seasonQ = toSeasonPackQuery(q);
+  const lists = [parsed];
+
   if (imdbId) {
-    let seasonPackItems = [];
-    if (/^S\d{2}$/i.test(q)) {
-      try {
-        const packRes = await fetchBrowse("", imdbId, filters);
-        seasonPackItems = parseResults(packRes.html, req, packRes.baseUrl).map(it => ({ ...it, imdbId }));
-      } catch (e) {
-        warn("[api] secondary imdb pack fetch ignored:", e.message || e);
-      }
+    if (seasonQ && !titleOnlyQ) lists.push(await fetchMore(seasonQ, imdbId));
+
+    const info = titleOnlyQ ? null : await resolveImdbTitle(imdbId);
+    if (info && info.title) {
+      const normalizeTv = config.stripSeasonFromSearch !== false;
+      const title = normalizeTv ? normalizeSearchQueryText(info.title) : info.title;
+      const suffix = t === "movie" && info.year ? info.year : q;
+      lists.push(await fetchMore(`${title} ${suffix}`.trim(), ""));
+      if (seasonQ) lists.push(await fetchMore(`${title} ${seasonQ}`, ""));
     }
 
-    let titleItems = [];
-    if (!titleOnlyQ) {
-      const info = await resolveImdbTitle(imdbId);
-      if (info && info.title) {
-        const normalizeTv = config.stripSeasonFromSearch !== false;
-        let fallbackQ = t === "movie" && info.year
-          ? `${info.title} ${info.year}`
-          : `${info.title} ${q}`.trim();
-        fallbackQ = normalizeTv
-          ? normalizeSearchQueryText(fallbackQ)
-          : fallbackQ.replace(/\s+/g, " ").trim();
-
-        if (fallbackQ) {
-          try {
-            const titleRes = await fetchBrowse(fallbackQ, "", filters);
-            titleItems = parseResults(titleRes.html, req, titleRes.baseUrl);
-          } catch (e) {
-            warn("[api] secondary title fetch ignored:", e.message || e);
-          }
-        }
-      }
-    }
-
-    // Reserve room for every source in the first 100 items; unused slots go to the remaining rows
-    const reserved = new Set();
-    const reserve = (list, count) => {
-      const picked = list.filter(it => !reserved.has(it.id)).slice(0, count);
-      for (const it of picked) reserved.add(it.id);
-      return picked;
-    };
-    parsed = mergeSearchItems(
-      reserve(parsed, DEFAULT_PAGE_SIZE),
-      reserve(seasonPackItems, SECONDARY_PAGE_SLOTS),
-      reserve(titleItems, SECONDARY_PAGE_SLOTS),
-      parsed,
-      seasonPackItems,
-      titleItems
-    );
+    // Packs of the whole series, such as "S01-S05"
+    if (seasonQ && !titleOnlyQ) lists.push(await fetchMore("", imdbId));
+  } else if (seasonQ && !filters.page) {
+    lists.push(await fetchMore(seasonQ, ""));
   }
+
+  // Keep the best rows of every query within the first results
+  parsed = mergeSearchItems(...lists.map(list => list.slice(0, DEFAULT_PAGE_SIZE)), ...lists);
 
   // Native EXT categories (cat=1..8, 10) are already filtered by the site
   const rawCat = (searchParams.get("cat") || "").trim();

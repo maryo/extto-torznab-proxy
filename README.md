@@ -518,7 +518,7 @@ flowchart TD
     Mode -->|Yes: Hybrid IMDb Mode| ImdbPrimary["1. Fetch /browse/?q=SxxExx&imdb_id=tt... (captures searchPageToken)"]
 
     ImdbPrimary --> SeasonCheck{"Season-only query (Sxx)?"}
-    SeasonCheck -->|Yes| ImdbPacks["2. Fetch /browse/?imdb_id=tt... (Catches Season Packs)"]
+    SeasonCheck -->|Yes| ImdbPacks["2. Fetch /browse/?q=Season X&imdb_id=tt... (Catches Season Packs)"]
     SeasonCheck -->|No| TitleCheck{"Caller omitted title in q?"}
     ImdbPacks --> TitleCheck
 

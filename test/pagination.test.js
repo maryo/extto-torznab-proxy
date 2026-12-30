@@ -9,21 +9,24 @@ const { clearAllCaches } = require("../src/cache");
 
 const TOTAL_ROWS = 450;
 
+const EXTRA = { "imdb null": 8000, "imdb Season 2": 5000, "Show S02": 6000, "Show Season 2": 7000 };
+
 function browseHtml(page, size, params) {
   const start = (page - 1) * size;
   const mixed = params.get("q") === "mixed";
   // Category pages contain only movies (even ids)
   const step = params.get("cat") === "1" ? 2 : 1;
   let ids = Array.from({ length: Math.min(size, TOTAL_ROWS - start) }, (_, i) => 1000 + (start + i) * step);
-  // Season pack lookup: 40 items of the first page and 10 new ones
-  if (params.get("imdb_id") && !params.get("q")) ids = ids.map(id => (id < 1040 ? id : id + 8000));
+  // Every season query has 20 rows, half of them shared with the first page
+  const extra = EXTRA[`${params.get("imdb_id") ? "imdb " : ""}${params.get("q")}`];
+  if (extra) ids = Array.from({ length: 20 }, (_, i) => (i < 10 ? 1000 : extra) + i);
 
   const rows = ids.map(id => {
     const cat = mixed && id % 2 ? "tv" : "movies";
     return `<tr><td><a class="torrent-title-link" href="/item-${id}/">Item ${id}</a><a href="/${cat}/">${cat}</a></td>
       <td>1 GB</td><td>1</td><td>1 day</td><td>5</td><td>1</td></tr>`;
   }).join("");
-  const next = start + size < TOTAL_ROWS ? `<a href="/browse/?page=${page + 1}&amp;q=x">${page + 1}</a>` : "";
+  const next = !extra && start + size < TOTAL_ROWS ? `<a href="/browse/?page=${page + 1}&amp;q=x">${page + 1}</a>` : "";
   return `<table class="search-table"><tbody>${rows}</tbody></table><ul class="pages">${next}</ul>`;
 }
 
@@ -31,13 +34,15 @@ async function withUpstream(run) {
   const prev = { ...srv.getConfig() };
   const requests = [];
   const realFetch = globalThis.fetch;
-  globalThis.fetch = (url, opts) => (String(url).includes("imdb.com") ? Promise.reject(new Error("offline")) : realFetch(url, opts));
+  globalThis.fetch = (url, opts) => (String(url).includes("imdb.com") ? Promise.resolve(Response.json({ d: [{ id: "tt1234567", l: "Show", y: 2022 }] })) : realFetch(url, opts));
+  const queries = [];
   const failPages = new Set();
   const upstream = http.createServer((req, res) => {
     const u = new URL(req.url, "http://x");
     const size = Number(u.searchParams.get("page_size") || 50);
     const page = Math.min(Math.ceil(TOTAL_ROWS / size), Number(u.searchParams.get("page") || 1));
     requests.push(`${page}x${size}${u.searchParams.has("cat") ? `:cat${u.searchParams.get("cat")}` : ""}`);
+    queries.push(u.searchParams.get("q"));
     if (failPages.has(page)) {
       res.writeHead(502);
       return res.end("Bad Gateway");
@@ -63,9 +68,10 @@ async function withUpstream(run) {
 
   const search = async query => {
     requests.length = 0;
+    queries.length = 0;
     clearAllCaches();
     const items = await searchTorznabItems({ headers: { host: "localhost" } }, new URLSearchParams(query));
-    return { ids: items.map(i => Number(i.id)), pages: [...requests] };
+    return { ids: items.map(i => Number(i.id)), pages: [...requests], queries: [...queries] };
   };
 
   try {
@@ -281,13 +287,21 @@ test("search pagination: loads further upstream pages only while offset+limit is
     r = await search("t=search&q=mixed&cat=2000,5000&offset=100");
     assert.deepEqual([r.pages, r.ids], [["1x100", "2x100"], range(1100, 100)]);
 
-    // Secondary IMDb results stay in the first 100 and duplicates do not count
+    // Seasons are searched as S02 and Season 2, by IMDb ID first, duplicates do not count
     const imdb = "t=tvsearch&imdbid=tt1234567&season=2";
-    const merged = [...range(1000, 50), ...range(9040, 10), ...range(1050, 150)];
+    const packs = [...range(5010, 10), ...range(6010, 10), ...range(7010, 10), ...range(8010, 10)];
+    const merged = [...range(1000, 50), ...packs, ...range(1050, 150)];
     r = await search(imdb);
-    assert.deepEqual([r.pages, r.ids], [["1x100", "1x50"], merged.slice(0, 100)]);
+    assert.deepEqual(r.queries, ["S02", "Season 2", "Show S02", "Show Season 2", null]);
+    assert.deepEqual(r.ids, merged.slice(0, 100));
     r = await search(`${imdb}&offset=100`);
-    assert.deepEqual([r.pages, r.ids], [["1x100", "1x50", "2x100"], merged.slice(100, 200)]);
+    assert.deepEqual([r.queries.length, r.pages[5], r.ids], [6, "2x100", merged.slice(100, 200)]);
+
+    // The same for a text search, an episode or a movie needs no season query
+    assert.deepEqual((await search("t=tvsearch&q=Other&season=2")).queries, ["Other S02", "Other Season 2"]);
+    assert.deepEqual((await search("t=tvsearch&q=Other&season=2&ep=3")).queries, ["Other S02E03"]);
+    assert.deepEqual((await search("t=tvsearch&imdbid=tt1234567&season=2&ep=3")).queries, ["S02E03", "Show S02E03"]);
+    assert.deepEqual((await search("t=movie&imdbid=tt1234567")).queries, [null, "Show 2022"]);
 
     // Explicit page and RSS Sync
     assert.deepEqual((await search("t=search&q=x&page=2")).pages, ["2x50"]);

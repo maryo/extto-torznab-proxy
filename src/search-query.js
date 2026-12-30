@@ -297,6 +297,13 @@ function buildSearchQuery(params) {
   return q;
 }
 
+// "Show S02" -> "Show Season 2", empty unless the query asks for exactly one season
+function toSeasonPackQuery(q) {
+  const seasons = String(q || "").match(/\bS\d{2}\b/gi) || [];
+  if (seasons.length !== 1 || queryHasEpisodeToken(q)) return "";
+  return q.replace(/\bS(\d{2})\b/i, (_, s) => `Season ${Number(s)}`);
+}
+
 function buildBrowsePath(q, imdbId = "", filters = null) {
   const config = getConfig();
   const withAdult = filters && filters.withAdult
@@ -343,6 +350,7 @@ module.exports = {
   normalizeImdbId,
   extractBrowseFilters,
   inferExtCatFromTorznabCat,
+  toSeasonPackQuery,
   extractSearchInputs,
   buildSearchQuery,
   buildBrowsePath
