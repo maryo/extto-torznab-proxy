@@ -395,10 +395,15 @@ async function searchTorznabItems(req, originalParams) {
 
   // Season packs are often named "Season 2" instead of "S02"
   const seasonQ = toSeasonPackQuery(q);
+  // The site matches "Season 3" loosely ("Season 1 ... AC3"), and an ID alone returns all seasons
+  const dropOtherSeasons = items => {
+    const season = Number(q.match(/\bS(\d{2})\b/i)[1]);
+    return items.filter(it => !isOtherSeason(it.title, season));
+  };
   const lists = [parsed];
 
   if (imdbId) {
-    if (seasonQ && !titleOnlyQ) lists.push(await fetchMore(seasonQ, imdbId));
+    if (seasonQ && !titleOnlyQ) lists.push(dropOtherSeasons(await fetchMore(seasonQ, imdbId)));
 
     const info = titleOnlyQ ? null : await resolveImdbTitle(imdbId);
     if (info && info.title) {
@@ -408,16 +413,13 @@ async function searchTorznabItems(req, originalParams) {
       // A title also matches other shows and movies, drop rows linked to a different IMDb ID
       const fetchByTitle = async titleQ => (await fetchMore(titleQ, "")).filter(it => !it.imdbId || it.imdbId === imdbId);
       lists.push(await fetchByTitle(`${title} ${suffix}`.trim()));
-      if (seasonQ) lists.push(await fetchByTitle(`${title} ${seasonQ}`));
+      if (seasonQ) lists.push(dropOtherSeasons(await fetchByTitle(`${title} ${seasonQ}`)));
     }
 
-    // Packs of the whole series, such as "S01-S05". The site returns all seasons here, other ones are dropped
-    if (seasonQ && !titleOnlyQ) {
-      const season = Number(q.match(/\bS(\d{2})\b/i)[1]);
-      lists.push((await fetchMore("", imdbId)).filter(it => !isOtherSeason(it.title, season)));
-    }
+    // Packs of the whole series, such as "S01-S05"
+    if (seasonQ && !titleOnlyQ) lists.push(dropOtherSeasons(await fetchMore("", imdbId)));
   } else if (seasonQ && !filters.page) {
-    lists.push(await fetchMore(seasonQ, ""));
+    lists.push(dropOtherSeasons(await fetchMore(seasonQ, "")));
   }
 
   // Keep the best rows of every query within the first results
