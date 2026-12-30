@@ -305,6 +305,8 @@ test("parseResults and parseDateToRfc822: parses real EXT add-block cells and ti
   const items = srv.parseResults(realExtHtml, { headers: { host: "localhost:8998" } });
   assert.equal(items.length, 1);
   assert.equal(items[0].size, Math.floor(18.4 * 1024 ** 3));
+  assert.equal(items[0].files, 3);
+  assert.match(srv.torznabResultsXml(items), /<torznab:attr name="files" value="3" \/>/);
   assert.equal(items[0].seeders, 4850);
   assert.equal(items[0].leechers, 240);
   assert.equal(items[0].pubDate, new Date(Date.UTC(2026, 10, 14, 0, 0, 0)).toUTCString());

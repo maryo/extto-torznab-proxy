@@ -518,11 +518,13 @@ function parseResults(html, req, baseOverride = "") {
     const tds = getTds(row);
 
     const sizeCell = extractRowCell(row, tds, "Size", 1);
+    const filesCell = extractRowCell(row, tds, "Files", 2);
     const ageCell = extractRowCell(row, tds, "Age", 3);
     const seedersCell = extractRowCell(row, tds, "Seeds", 4);
     const leechersCell = extractRowCell(row, tds, "Leechs", 5);
 
     const size = parseSizeToBytes(sizeCell.text);
+    const files = Number(((filesCell.text || "0").replace(/,/g, "").match(/\d+/) || ["0"])[0]);
     const seeders = Number(((seedersCell.text || "0").replace(/,/g, "").match(/\d+/) || ["0"])[0]);
     const leechers = Number(((leechersCell.text || "0").replace(/,/g, "").match(/\d+/) || ["0"])[0]);
 
@@ -541,6 +543,7 @@ function parseResults(html, req, baseOverride = "") {
       commentsUrl,
       category,
       size,
+      files,
       seeders,
       leechers,
       imdbId: rowImdbId,

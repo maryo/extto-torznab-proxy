@@ -245,6 +245,10 @@ function torznabResultsXml(items, defaultImdbId = "") {
       ? `\n      <torznab:attr name="magneturl" value="${xmlEscape(magnetUrl)}" />`
       : "";
 
+    const filesAttr = item.files
+      ? `\n      <torznab:attr name="files" value="${xmlEscape(item.files)}" />`
+      : "";
+
     return `    <item>
       <title>${xmlEscape(item.title)}</title>
       <guid isPermaLink="false">extto-${xmlEscape(item.id)}</guid>
@@ -259,7 +263,7 @@ function torznabResultsXml(items, defaultImdbId = "") {
       <torznab:attr name="peers" value="${xmlEscape(peers)}" />
       <torznab:attr name="grabs" value="0" />
       <torznab:attr name="downloadvolumefactor" value="0" />
-      <torznab:attr name="uploadvolumefactor" value="1" />${hashAttr}${magnetAttr}${imdbAttrs}
+      <torznab:attr name="uploadvolumefactor" value="1" />${filesAttr}${hashAttr}${magnetAttr}${imdbAttrs}
     </item>`;
   }).join("\n");
 
@@ -288,6 +292,9 @@ function torznabResultsJson(items, defaultImdbId = "") {
       { "@attributes": { name: "downloadvolumefactor", value: "0" } },
       { "@attributes": { name: "uploadvolumefactor", value: "1" } }
     ];
+    if (item.files) {
+      attrs.push({ "@attributes": { name: "files", value: String(item.files) } });
+    }
     if (infoHash) {
       attrs.push({ "@attributes": { name: "infohash", value: infoHash } });
     }
