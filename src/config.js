@@ -31,6 +31,7 @@ const DEFAULT_CONFIG = {
   tryDirectFirst: false,
   completeCutTitles: true,
   maxTitleLookups: 3,
+  uniqueDownloadHosts: false,
   magnetEnclosures: false,
   stremioEnabled: true,
   stremioMaxStreams: 8
@@ -224,6 +225,7 @@ function parseForm(body) {
     tryDirectFirst: boolFromForm(p.get("tryDirectFirst")),
     completeCutTitles: boolFromForm(p.get("completeCutTitles")),
     maxTitleLookups: positiveInt(p.get("maxTitleLookups") || undefined, config.maxTitleLookups ?? 3, 0, 10),
+    uniqueDownloadHosts: boolFromForm(p.get("uniqueDownloadHosts")),
     magnetEnclosures: boolFromForm(p.get("magnetEnclosures")),
     stremioEnabled: boolFromForm(p.get("stremioEnabled")),
     stremioMaxStreams: positiveInt(p.get("stremioMaxStreams"), config.stremioMaxStreams || 8, 1, 25),

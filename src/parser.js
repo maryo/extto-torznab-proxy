@@ -1,5 +1,5 @@
 const { getConfig, PORT } = require("./config");
-const { log, normalizeBaseUrl, decodeEntities, stripTags, getPublicBaseUrl } = require("./utils");
+const { log, normalizeBaseUrl, decodeEntities, stripTags, getPublicBaseUrl, withUniqueLoopbackHost } = require("./utils");
 const { normalizeImdbId } = require("./search-query");
 
 function getRows(html) {
@@ -529,7 +529,8 @@ function parseResults(html, req, baseOverride = "") {
     const leechers = Number(((leechersCell.text || "0").replace(/,/g, "").match(/\d+/) || ["0"])[0]);
 
     const publicBase = getPublicBaseUrl(req, config, PORT);
-    const downloadUrl = `${publicBase}/download?id=${encodeURIComponent(id)}&path=${encodeURIComponent(relPath)}`;
+    const downloadBase = config.uniqueDownloadHosts ? withUniqueLoopbackHost(publicBase, id) : publicBase;
+    const downloadUrl = `${downloadBase}/download?id=${encodeURIComponent(id)}&path=${encodeURIComponent(relPath)}`;
     const commentsUrl = effectiveBase + relPath;
     const rowImdbId = extractRowImdbId(row);
     const uploader = (row.match(/\bdata-uc=["']nick:([^"']+)["']/i) || [])[1] || "";

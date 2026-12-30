@@ -171,6 +171,13 @@ function formatFetchError(prefix, url, err) {
   return new Error(`${prefix} at ${redactUrlForLog(url)}: ${detail}`, { cause: err });
 }
 
+// Prowlarr waits 2 s between requests to one host, so every download link gets its own loopback address.
+function withUniqueLoopbackHost(baseUrl, id) {
+  const n = Number(id);
+  const host = `127.${1 + (Math.floor(n / 65536) % 254)}.${Math.floor(n / 256) % 256}.${n % 256}`;
+  return baseUrl.replace(/^http:\/\/(?:localhost|127(?:\.\d{1,3}){3})(?=[:/]|$)/i, `http://${host}`);
+}
+
 function getPublicBaseUrl(req, config, port) {
   if (config && config.publicUrl) {
     return normalizeBaseUrl(config.publicUrl);
@@ -205,5 +212,6 @@ module.exports = {
   positiveInt,
   send,
   formatFetchError,
+  withUniqueLoopbackHost,
   getPublicBaseUrl
 };

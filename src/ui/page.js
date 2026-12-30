@@ -198,6 +198,13 @@ ${UI_STYLES}
           </div>
         </div>
         <div class="check">
+          <input id="uniqueDownloadHosts" type="checkbox" name="uniqueDownloadHosts" ${c.uniqueDownloadHosts ? "checked" : ""}>
+          <div>
+            <label for="uniqueDownloadHosts" data-i18n="uniqueDownloadHosts">Use a separate local address for each download link</label>
+            <small data-i18n="uniqueDownloadHostsHint">Lets Prowlarr on the same computer fetch several magnets at once instead of one every 2 seconds. Applies only to links with localhost or 127.x.x.x.</small>
+          </div>
+        </div>
+        <div class="check">
           <input id="completeCutTitles" type="checkbox" name="completeCutTitles" ${c.completeCutTitles !== false ? "checked" : ""}>
           <div>
             <label for="completeCutTitles" data-i18n="completeCutTitles">Complete cut release names</label>

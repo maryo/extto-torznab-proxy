@@ -236,6 +236,26 @@ test("parseResults: handles absolute mirror URLs in torrent links and X-Forwarde
   assert.equal(items[0].downloadUrl, "https://torznab.example.com/download?id=54321&path=%2Ftv%2Fshow-s01e01-54321%2F");
 });
 
+test("parseResults: uniqueDownloadHosts gives each download link its own loopback address", () => {
+  const row = (id) => `<tr>
+    <td><a href="/show-s01e01-${id}/">Show.S01E01.1080p.WEB-DL</a><a href="/tv/">TV</a></td>
+    <td>1 GB</td><td>2</td><td>1 hour</td><td>100</td><td>10</td>
+  </tr>`;
+  const html = `<table class="search-table">${row(14963522)}${row(14963523)}</table>`;
+  const hosts = (host) => srv.parseResults(html, { headers: { host } }).map(it => new URL(it.downloadUrl).host);
+
+  assert.deepEqual(hosts("127.0.0.1:8998"), ["127.0.0.1:8998", "127.0.0.1:8998"]);
+  srv.setConfigForTest({ uniqueDownloadHosts: true });
+  try {
+    assert.deepEqual(hosts("127.0.0.1:8998"), ["127.229.83.66:8998", "127.229.83.67:8998"]);
+    assert.deepEqual(hosts("localhost:8998"), ["127.229.83.66:8998", "127.229.83.67:8998"]);
+    assert.deepEqual(hosts("extto-torznab-proxy:8998"), ["extto-torznab-proxy:8998", "extto-torznab-proxy:8998"]);
+    assert.deepEqual(hosts("127.0.0.1.example.com"), ["127.0.0.1.example.com", "127.0.0.1.example.com"]);
+  } finally {
+    srv.setConfigForTest({ uniqueDownloadHosts: false });
+  }
+});
+
 test("parseResults and parseDateToRfc822: parses real EXT add-block cells and title calendar dates instead of 0 minutes ago", () => {
   const fixedNow = Date.UTC(2026, 10, 30, 12, 0, 0); // 2026-11-30T12:00:00Z
 

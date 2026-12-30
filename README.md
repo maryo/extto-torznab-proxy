@@ -280,7 +280,7 @@ Change settings in the Web UI, in `config.json` (`/config/config.json` in the co
 </details>
 
 <details>
-<summary><strong><code>config.json</code> example and all 25 keys</strong></summary>
+<summary><strong><code>config.json</code> example and all 26 keys</strong></summary>
 
 ```json
 {
@@ -297,6 +297,7 @@ Change settings in the Web UI, in `config.json` (`/config/config.json` in the co
   "enableImdbSearch": true,
   "tryDirectFirst": false,
   "magnetEnclosures": false,
+  "uniqueDownloadHosts": false,
   "stremioEnabled": true,
   "stremioMaxStreams": 8,
   "completeCutTitles": true,
@@ -327,6 +328,7 @@ Change settings in the Web UI, in `config.json` (`/config/config.json` in the co
 | `withAdult` | `true` | Appends `with_adult=1` (`true`) or `with_adult=0` (`false`) to upstream `/browse/` requests. |
 | `tryDirectFirst` | `false` | Optional: attempts a direct HTTP fetch first and immediately falls back to the solver on Cloudflare challenge (`cf-mitigated: challenge` / `403` / `503`). |
 | `magnetEnclosures` | `false` | Optional: uses the normalized `magnet:?` URI as the Torznab XML / `o=json` `<enclosure>` URL, **only for magnets already in the cache** (no extra upstream lookups). Useful for VPN-namespaced download clients (e.g. behind Gluetun) that may not reach the proxy's `/download` URL. Uncached results still use `/download`; `<link>`, `magneturl`, and `infohash` are unchanged. |
+| `uniqueDownloadHosts` | `false` | Gives every download link its own `127.x.x.x` address, so Prowlarr on the same computer does not wait 2 seconds between magnets. Links with other addresses are not changed. Not for macOS, where only `127.0.0.1` works by default. |
 | `stremioEnabled` | `true` | Enables or disables the built-in Stremio P2P addon (`/stremio/<apikey>/manifest.json`). |
 | `stremioMaxStreams` | `8` | Maximum number of top-seeded streams resolved per Stremio movie/episode request (`1`–`25`). |
 | `completeCutTitles` | `true` | Completes TPB release names cut at 75 characters from other results or the torrent's file list. `false` returns them as listed. |
