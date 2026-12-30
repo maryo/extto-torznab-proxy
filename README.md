@@ -148,7 +148,7 @@ Open `http://YOUR_HOST_IP:8998/`, copy your API key, and [connect your client](#
 
 - With `enableImdbSearch` (default `true`), caps advertise `supportedParams="q,imdbid"` for `movie-search` and `supportedParams="q,season,ep,imdbid"` for `tv-search`.
 - `{ImdbId:tt...}` or `tt1234567` tokens inside `q` (Prowlarr manual searches) are extracted, without misclassifying numeric titles like `90210` or `1917`.
-- Prevents the **Sonarr/Radarr Tier 0 trap** (`if (releases.Any()) break;`): for an `imdbid` query without a title, the proxy queries `imdb_id=tt...`, fetches full season packs without `q=Sxx` for season queries, resolves the official title/year (cached for 24 hours), runs a complementary title search, and merges unique results by torrent ID.
+- Prevents the **Sonarr/Radarr Tier 0 trap** (`if (releases.Any()) break;`): for an `imdbid` query without a title, the proxy queries `imdb_id=tt...`, fetches full season packs without `q=Sxx` for season queries, resolves the official title/year (cached for 24 hours), runs a complementary title search (dropping results linked to a different IMDb ID), and merges unique results by torrent ID.
 - `<torznab:attr name="imdb">` and `imdbid` are attached only to items found by the `imdb_id` query or whose own EXT row links an IMDb ID (read from the row's `<a href>`, including `&amp;imdb_id=` links). The requested ID is never copied onto title-only rows, so Sonarr and Radarr validate their titles themselves.
 - Unsupported external IDs (`tmdbid`, `tvdbid`, `tvmazeid`, `rid`, `traktid`, `doubanid`) and disabled or invalid `{ImdbId:...}` tokens without a title `q` return an empty Torznab `<channel>`, never fallback `"warm"` or RSS Sync results.
 

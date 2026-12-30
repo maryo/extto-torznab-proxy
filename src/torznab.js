@@ -377,8 +377,10 @@ async function searchTorznabItems(req, searchParams) {
       const normalizeTv = config.stripSeasonFromSearch !== false;
       const title = normalizeTv ? normalizeSearchQueryText(info.title) : info.title;
       const suffix = t === "movie" && info.year ? info.year : q;
-      lists.push(await fetchMore(`${title} ${suffix}`.trim(), ""));
-      if (seasonQ) lists.push(await fetchMore(`${title} ${seasonQ}`, ""));
+      // A title also matches other shows and movies, drop rows linked to a different IMDb ID
+      const fetchByTitle = async titleQ => (await fetchMore(titleQ, "")).filter(it => !it.imdbId || it.imdbId === imdbId);
+      lists.push(await fetchByTitle(`${title} ${suffix}`.trim()));
+      if (seasonQ) lists.push(await fetchByTitle(`${title} ${seasonQ}`));
     }
 
     // Packs of the whole series, such as "S01-S05"
