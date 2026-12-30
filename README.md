@@ -165,6 +165,7 @@ Requires Prowlarr `v3.0.2+` (recommended route). Go to **Indexers → Add Indexe
 | **API Path** | `/api` | Default Torznab API path |
 | **API Key** | *(Copy from Web UI)* | Shown at `http://YOUR_HOST_IP:8998/` |
 | **Categories** | `Movies (2000)`, `TV (5000)`, `Anime (5070)` | Auto-discovered from `/api?t=caps` |
+| **Additional Parameters** *(optional)* | `&sort=seed&order=desc` | Best-seeded results first. The field is hidden until you click the gear icon at the bottom of the dialog. RSS Sync still returns the newest uploads. |
 | **Tags** | *(Leave empty)* | **Do NOT** assign a Prowlarr FlareSolverr proxy tag |
 
 > [!WARNING]
