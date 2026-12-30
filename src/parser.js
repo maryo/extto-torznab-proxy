@@ -559,7 +559,8 @@ function parseResults(html, req, baseOverride = "") {
   return items;
 }
 
-const SEASON_RE = /(?<![a-z])(?:season[\s._:]*|s)(\d{1,2})(?!\d)((?:[\s._]*(?:[-–~,&+/]|to|and|až|a)[\s._]*(?:season[\s._]*|s)?\d{1,2}(?!\d))*)/gi;
+// "S01", "S01E02", "S01S02", "Season: 1", "Season 1 2 3", "S01-S04", but not the "s" in "H4S5S" or "s0urce"
+const SEASON_RE = /(?<![a-z])(?:season[\s._:]*|s)(\d{1,2})(?!\d|(?!ep?\d|s\d)[a-z])((?:[\s._]*(?:[-–~,&+/]|to|and|až|a)?[\s._]*(?:season[\s._]*|s)?\d{1,2}(?![\da-z]))*)/gi;
 const WHOLE_SERIES_RE = /\b(?:seasons|saisons|temporadas|stagioni|staffeln|int[eé]grale?|collection|box[\s._-]*set|(?:complete|full|entire)[\s._-]+series)\b|kompletn[ií][\s._-]+seri[aá]l/i;
 
 // True only for a title that clearly names other seasons, packs such as "S01-S04" count as all seasons within
