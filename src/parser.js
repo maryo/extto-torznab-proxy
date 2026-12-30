@@ -559,7 +559,20 @@ function parseResults(html, req, baseOverride = "") {
   return items;
 }
 
+const SEASON_RE = /(?<![a-z])(?:season[\s._:]*|s)(\d{1,2})(?!\d)((?:[\s._]*(?:[-–~,&+/]|to|and|až|a)[\s._]*(?:season[\s._]*|s)?\d{1,2}(?!\d))*)/gi;
+const WHOLE_SERIES_RE = /\b(?:seasons|saisons|temporadas|stagioni|staffeln|int[eé]grale?|collection|box[\s._-]*set|(?:complete|full|entire)[\s._-]+series)\b|kompletn[ií][\s._-]+seri[aá]l/i;
+
+// True only for a title that clearly names other seasons, packs such as "S01-S04" count as all seasons within
+function isOtherSeason(title, season) {
+  const text = String(title || "");
+  if (WHOLE_SERIES_RE.test(text)) return false;
+
+  const named = [...text.matchAll(SEASON_RE)].flatMap(m => [m[1], ...(m[2].match(/\d+/g) || [])]).map(Number);
+  return named.length > 0 && (season < Math.min(...named) || season > Math.max(...named));
+}
+
 module.exports = {
+  isOtherSeason,
   getRows,
   getTds,
   normalizeTitle,

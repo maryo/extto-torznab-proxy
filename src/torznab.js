@@ -30,7 +30,8 @@ const {
   mergeSearchItems,
   parsePaging,
   paginateItems,
-  hasBrowsePage
+  hasBrowsePage,
+  isOtherSeason
 } = require("./parser");
 const {
   extractInfoHashFromMagnet,
@@ -410,8 +411,11 @@ async function searchTorznabItems(req, originalParams) {
       if (seasonQ) lists.push(await fetchByTitle(`${title} ${seasonQ}`));
     }
 
-    // Packs of the whole series, such as "S01-S05"
-    if (seasonQ && !titleOnlyQ) lists.push(await fetchMore("", imdbId));
+    // Packs of the whole series, such as "S01-S05". The site returns all seasons here, other ones are dropped
+    if (seasonQ && !titleOnlyQ) {
+      const season = Number(q.match(/\bS(\d{2})\b/i)[1]);
+      lists.push((await fetchMore("", imdbId)).filter(it => !isOtherSeason(it.title, season)));
+    }
   } else if (seasonQ && !filters.page) {
     lists.push(await fetchMore(seasonQ, ""));
   }

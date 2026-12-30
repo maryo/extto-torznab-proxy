@@ -25,7 +25,9 @@ function browseHtml(page, size, params) {
     const cat = mixed && id % 2 ? "tv" : "movies";
     // The last row of the title queries belongs to another show
     const imdb = id === 6019 || id === 7019 ? '<a href="/browse/?sort=age&amp;imdb_id=tt7654321">IMDb</a>' : "";
-    return `<tr><td><a class="torrent-title-link" href="/item-${id}/">Item ${id}</a><a href="/${cat}/">${cat}</a>${imdb}</td>
+    // The search by IMDb ID alone also returns another season
+    const title = `Item ${id}${id === 8019 ? " S01E01" : ""}`;
+    return `<tr><td><a class="torrent-title-link" href="/item-${id}/">${title}</a><a href="/${cat}/">${cat}</a>${imdb}</td>
       <td>1 GB</td><td>1</td><td>1 day</td><td>5</td><td>1</td></tr>`;
   }).join("");
   const next = !extra && start + size < TOTAL_ROWS ? `<a href="/browse/?page=${page + 1}&amp;q=x">${page + 1}</a>` : "";
@@ -289,9 +291,9 @@ test("search pagination: loads further upstream pages only while offset+limit is
     r = await search("t=search&q=mixed&cat=2000,5000&offset=100");
     assert.deepEqual([r.pages, r.ids], [["1x100", "2x100"], range(1100, 100)]);
 
-    // Seasons are searched as S02 and Season 2, by IMDb ID first, duplicates do not count, other shows are dropped
+    // Seasons are searched as S02 and Season 2, by IMDb ID first, duplicates do not count, other shows and seasons are dropped
     const imdb = "t=tvsearch&imdbid=tt1234567&season=2";
-    const packs = [...range(5010, 10), ...range(6010, 9), ...range(7010, 9), ...range(8010, 10)];
+    const packs = [...range(5010, 10), ...range(6010, 9), ...range(7010, 9), ...range(8010, 9)];
     const merged = [...range(1000, 50), ...packs, ...range(1050, 150)];
     r = await search(imdb);
     assert.deepEqual(r.queries, ["S02", "Season 2", "Show S02", "Show Season 2", null]);

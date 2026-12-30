@@ -390,3 +390,13 @@ test("parseSizeToBytes, parseDateToRfc822, and decodeEntities: handle thousands 
   assert.equal(srv.decodeEntities("&#38;lt;"), "&lt;");
   assert.equal(srv.decodeEntities("&#x26;quot;"), "&quot;");
 });
+
+test("isOtherSeason: only titles that clearly name other seasons", () => {
+  const { isOtherSeason } = require("../src/parser");
+  const other = ["Show S01", "Show.S04E08.PROPER.1080p", "Show (2020) Season 2 S02 (1080p)", "Show - Season 4 - Mp4 1080p", "Show S01-S02 1080p",
+    "Show / Season: 1 / Episodes: 1-8 (8)", "Show S01E03 720p", "Show.S1.1080p"];
+  const kept = ["Show S03E01", "Show.S03.COMPLETE", "Show S01-S04 (1080p)", "Show - Season 01-04 (2016-2020)", "Show Season 1 to 4", "Show S01S02S03",
+    "Show S01, S02, S03", "Show.S01.S04.1080p", "Show.Season.1.-.4.1080p", "Show Season 1 až 4", "Show S01E01-S04E10", "Show S01 Complete Box Set", "Show Seasons 1 2 3", "Show Season: 3 / Episodes: 1-8", "Show Complete Series S01", "Show 1080p", "Show S1+3", "DTS2 Show"];
+  for (const title of other) assert.equal(isOtherSeason(title, 3), true, title);
+  for (const title of kept) assert.equal(isOtherSeason(title, 3), false, title);
+});
