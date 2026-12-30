@@ -193,7 +193,8 @@ async function tryFastSearchMagnet(id) {
     return magnet;
   } catch (e) {
     warn("[magnet] fast search-token lookup failed, falling back to detail page:", e.message || e);
-    searchTokenCache.delete(baseUrl);
+    slowDownUntil = Date.now() + SLOW_DOWN_MS;
+    if (getCache(searchTokenCache, baseUrl) === tokenEntry) searchTokenCache.delete(baseUrl);
     return null;
   }
 }
@@ -245,8 +246,43 @@ async function fetchMagnet(relPath, id) {
   return await fetchMagnetFromDetail(relPath, id);
 }
 
-async function resolveMagnetCached(id, relPath) {
+const MAX_FAST_LOOKUPS = 3;
+const SLOW_DOWN_MS = 10 * 60 * 1000;
+const pendingMagnets = new Map();
+const waitingFastLookups = [];
+let runningFastLookups = 0;
+let slowDownUntil = 0;
+
+// The fast lookup does not use the FlareSolverr session, so several may run at once.
+// After a refused one they run one by one for a while.
+async function withFastLookupSlot(fn) {
+  while (runningFastLookups >= (Date.now() < slowDownUntil ? 1 : MAX_FAST_LOOKUPS)) {
+    await new Promise(resolve => waitingFastLookups.push(resolve));
+  }
+  runningFastLookups++;
+  try {
+    return await fn();
+  } finally {
+    runningFastLookups--;
+    waitingFastLookups.shift()?.();
+  }
+}
+
+function storeMagnet(id, raw) {
   const config = getConfig();
+  const magnet = normalizeMagnet(raw);
+  setLimitedCache(
+    magnetCache,
+    id,
+    magnet,
+    Number(config.maxMagnetCacheItems || 1000),
+    Number(config.magnetTtlMinutes || 1440) * 60 * 1000
+  );
+  log("[cache] magnet stored", id);
+  return magnet;
+}
+
+async function resolveMagnetCached(id, relPath) {
   const cached = getCache(magnetCache, id);
   if (cached) {
     log("[cache] magnet hit", id);
@@ -258,30 +294,21 @@ async function resolveMagnetCached(id, relPath) {
     }
   }
 
-  return await withFsLock(async () => {
-    const cachedAgain = getCache(magnetCache, id);
-    if (cachedAgain) {
-      log("[cache] magnet hit after wait", id);
-      return normalizeMagnet(cachedAgain);
-    }
+  let pending = pendingMagnets.get(id);
+  if (!pending) {
+    pending = resolveMagnet(id, relPath).finally(() => pendingMagnets.delete(id));
+    pendingMagnets.set(id, pending);
+  }
+  return await pending;
+}
 
-    log("[magnet] resolving", id);
+async function resolveMagnet(id, relPath) {
+  log("[magnet] resolving", id);
 
-    const raw = await fetchMagnet(relPath, id);
-    const m = normalizeMagnet(raw);
+  const fastMagnet = await withFastLookupSlot(() => tryFastSearchMagnet(id));
+  if (fastMagnet) return storeMagnet(id, fastMagnet);
 
-    setLimitedCache(
-      magnetCache,
-      id,
-      m,
-      Number(config.maxMagnetCacheItems || 1000),
-      Number(config.magnetTtlMinutes || 1440) * 60 * 1000
-    );
-
-    log("[cache] magnet stored", id);
-
-    return m;
-  });
+  return await withFsLock(async () => storeMagnet(id, await fetchMagnet(relPath, id)));
 }
 
 function isValidDownloadPath(relPath) {
