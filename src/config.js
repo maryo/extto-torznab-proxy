@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { error, normalizeBaseUrl, validateHttpUrl, boolFromForm, positiveInt } = require("./utils");
+const { splitNetworks, areNetworksValid } = require("./access");
 
 const PORT = Number(process.env.PORT || "8998");
 const APP_VERSION = "1.1.3";
@@ -32,6 +33,7 @@ const DEFAULT_CONFIG = {
   completeCutTitles: true,
   maxTitleLookups: 3,
   uniqueDownloadHosts: false,
+  allowedNetworks: "",
   magnetEnclosures: false,
   stremioEnabled: true,
   stremioMaxStreams: 8
@@ -112,6 +114,9 @@ function applyEnvOverrides(cfg, env = process.env) {
   }
   if (typeof env.API_KEY === "string" && env.API_KEY.trim()) {
     next.apiKey = env.API_KEY.trim();
+  }
+  if (typeof env.ALLOWED_NETWORKS === "string" && env.ALLOWED_NETWORKS.trim()) {
+    next.allowedNetworks = env.ALLOWED_NETWORKS.trim();
   }
   if (typeof env.TRY_DIRECT_FIRST === "string" && env.TRY_DIRECT_FIRST.trim()) {
     const v = env.TRY_DIRECT_FIRST.trim().toLowerCase();
@@ -212,6 +217,10 @@ function parseForm(body) {
     ? parseFallbackBaseUrls(p.get("fallbackBaseUrls"))
     : parseFallbackBaseUrls(config.fallbackBaseUrls);
 
+  const allowedNetworks = p.has("allowedNetworks") && areNetworksValid(p.get("allowedNetworks"))
+    ? splitNetworks(p.get("allowedNetworks")).join(", ")
+    : (config.allowedNetworks || "");
+
   return {
     baseUrl,
     fallbackBaseUrls,
@@ -226,6 +235,7 @@ function parseForm(body) {
     completeCutTitles: boolFromForm(p.get("completeCutTitles")),
     maxTitleLookups: positiveInt(p.get("maxTitleLookups") || undefined, config.maxTitleLookups ?? 3, 0, 10),
     uniqueDownloadHosts: boolFromForm(p.get("uniqueDownloadHosts")),
+    allowedNetworks,
     magnetEnclosures: boolFromForm(p.get("magnetEnclosures")),
     stremioEnabled: boolFromForm(p.get("stremioEnabled")),
     stremioMaxStreams: positiveInt(p.get("stremioMaxStreams"), config.stremioMaxStreams || 8, 1, 25),

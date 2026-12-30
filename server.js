@@ -98,6 +98,7 @@ const {
   resolveUiLang
 } = require("./src/ui/i18n");
 const { settingsHtml } = require("./src/ui/page");
+const { isAddressAllowed } = require("./src/access");
 
 function isCrossSiteBrowserRequest(req) {
   const headers = (req && req.headers) || {};
@@ -123,6 +124,10 @@ function isCrossSiteBrowserRequest(req) {
 
 const server = http.createServer(async (req, res) => {
   try {
+    if (!isAddressAllowed(req.socket.remoteAddress, getConfig().allowedNetworks)) {
+      return send(res, 403, "text/plain; charset=utf-8", "Address not allowed");
+    }
+
     const u = new URL(req.url, "http://x");
 
     if (req.method === "GET" && u.pathname === "/favicon.ico") {

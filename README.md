@@ -274,13 +274,14 @@ Change settings in the Web UI, in `config.json` (`/config/config.json` in the co
 | `STREMIO_ENABLED` | `true` | Enables or disables the built-in Stremio P2P addon (`/stremio/<apikey>/manifest.json`). |
 | `STREMIO_MAX_STREAMS` | `8` | Maximum number of top-seeded streams resolved per Stremio movie/episode request (`1`–`25`). |
 | `MAGNET_ENCLOSURES` | `false` | Set `true` to use already-cached `magnet:` URIs as Torznab `<enclosure>` URLs (see `magnetEnclosures`). |
+| `ALLOWED_NETWORKS` | *(From `config.json`)* | Overrides `allowedNetworks` on startup (e.g. `192.168.1.0/24`). |
 | `COMPLETE_CUT_TITLES` | `true` | Overrides `completeCutTitles` (`true`/`false`). |
 | `MAX_TITLE_LOOKUPS` | `3` | Overrides `maxTitleLookups` (`0`–`10`). |
 
 </details>
 
 <details>
-<summary><strong><code>config.json</code> example and all 26 keys</strong></summary>
+<summary><strong><code>config.json</code> example and all 27 keys</strong></summary>
 
 ```json
 {
@@ -297,6 +298,7 @@ Change settings in the Web UI, in `config.json` (`/config/config.json` in the co
   "enableImdbSearch": true,
   "tryDirectFirst": false,
   "magnetEnclosures": false,
+  "allowedNetworks": "",
   "uniqueDownloadHosts": false,
   "stremioEnabled": true,
   "stremioMaxStreams": 8,
@@ -328,6 +330,7 @@ Change settings in the Web UI, in `config.json` (`/config/config.json` in the co
 | `withAdult` | `true` | Appends `with_adult=1` (`true`) or `with_adult=0` (`false`) to upstream `/browse/` requests. |
 | `tryDirectFirst` | `false` | Optional: attempts a direct HTTP fetch first and immediately falls back to the solver on Cloudflare challenge (`cf-mitigated: challenge` / `403` / `503`). |
 | `magnetEnclosures` | `false` | Optional: uses the normalized `magnet:?` URI as the Torznab XML / `o=json` `<enclosure>` URL, **only for magnets already in the cache** (no extra upstream lookups). Useful for VPN-namespaced download clients (e.g. behind Gluetun) that may not reach the proxy's `/download` URL. Uncached results still use `/download`; `<link>`, `magneturl`, and `infohash` are unchanged. |
+| `allowedNetworks` | `""` | IPv4 addresses that may connect, with a mask and separated by commas (`192.168.1.0/24` or `192.168.1.0/255.255.255.0`). Empty allows local networks only (private, link-local and `100.64.0.0/10` addresses, e.g. Tailscale), `0.0.0.0/0` allows everyone. This computer is always allowed; use `127.0.0.1` to allow nobody else. Behind a reverse proxy or in Docker the address of the proxy or Docker gateway is checked. |
 | `uniqueDownloadHosts` | `false` | Gives every download link its own `127.x.x.x` address, so Prowlarr on the same computer does not wait 2 seconds between magnets. Links with other addresses are not changed. Not for macOS, where only `127.0.0.1` works by default. |
 | `stremioEnabled` | `true` | Enables or disables the built-in Stremio P2P addon (`/stremio/<apikey>/manifest.json`). |
 | `stremioMaxStreams` | `8` | Maximum number of top-seeded streams resolved per Stremio movie/episode request (`1`–`25`). |

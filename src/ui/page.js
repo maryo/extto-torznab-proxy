@@ -134,6 +134,12 @@ ${UI_STYLES}
         </div>
 
         <div class="field">
+          <label data-i18n="allowedNetworks">Allowed Networks</label>
+          <input type="text" name="allowedNetworks" placeholder="192.168.1.0/24" value="${htmlEscape(c.allowedNetworks)}">
+          <div class="hint" data-i18n="allowedNetworksHint">Addresses with a mask that may connect, separated by commas. Empty allows local networks only, 0.0.0.0/0 allows everyone. This computer is always allowed; for this computer only, enter 127.0.0.1.</div>
+        </div>
+
+        <div class="field">
           <label data-i18n="flaresolverrUrl">FlareSolverr URL</label>
           <input type="text" name="flaresolverrUrl" value="${htmlEscape(c.flaresolverrUrl)}">
           <div class="hint" data-i18n="fsHint">Usually http://flaresolverr:8191/v1 when both containers share a Docker network.</div>
