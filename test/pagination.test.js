@@ -305,6 +305,15 @@ test("search pagination: loads further upstream pages only while offset+limit is
     assert.deepEqual((await search("t=tvsearch&imdbid=tt1234567&season=2&ep=3")).queries, ["S02E03", "Show S02E03"]);
     assert.deepEqual((await search("t=movie&imdbid=tt1234567")).queries, [null, "Show 2022"]);
 
+    // A title sent along with its IMDb ID changes nothing, other text narrows the search
+    const all = ["S02", "Season 2", "Show S02", "Show Season 2", null];
+    assert.deepEqual((await search(`${imdb}&q=SHOW`)).queries, all);
+    assert.deepEqual((await search("t=tvsearch&imdbid=tt1234567&q=Show+S02")).queries, all);
+    assert.deepEqual((await search("t=tvsearch&q=Show+S02+{ImdbId:tt1234567}")).queries, all);
+    assert.deepEqual((await search("t=tvsearch&imdbid=tt1234567&q=Show&season=2&ep=3")).queries, ["S02E03", "Show S02E03"]);
+    assert.deepEqual((await search(`${imdb}&q=Show+2160p`)).queries, ["Show 2160p S02"]);
+    assert.deepEqual((await search(`${imdb}&q=Show%25`)).queries, ["Show% S02"]);
+
     // Explicit page and RSS Sync
     assert.deepEqual((await search("t=search&q=x&page=2")).pages, ["2x50"]);
     assert.deepEqual((await search("t=search&cat=2000&offset=100")).pages, ["1x100:cat1"]);

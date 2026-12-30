@@ -348,8 +348,28 @@ function sendTorznabError(res, status, code, description, isJson) {
   return send(res, status, "application/xml; charset=utf-8", torznabErrorXml(code, description));
 }
 
-async function searchTorznabItems(req, searchParams) {
+function comparableTitle(title) {
+  return normalizeSearchQueryText(title).toLowerCase().replace(/['’]/g, "").replace(/[\s.,:;!_()–-]+/g, " ").trim();
+}
+
+// Some clients send the title along with the IMDb ID. It would only narrow the search, other text is kept.
+async function dropRedundantTitle(searchParams) {
+  const { imdbId, rawQ, titleOnlyQ } = extractSearchInputs(searchParams);
+  if (!imdbId || !titleOnlyQ) return searchParams;
+
+  const info = await resolveImdbTitle(imdbId);
+  if (!info || comparableTitle(info.title) !== comparableTitle(titleOnlyQ)) return searchParams;
+
+  const next = new URLSearchParams(searchParams);
+  const episode = normalizeSearchQueryText(rawQ).match(/\bS\d{2}(?:E\d{2,3})?\b/i);
+  next.set("q", episode ? episode[0] : "");
+  next.set("imdbid", imdbId);
+  return next;
+}
+
+async function searchTorznabItems(req, originalParams) {
   const config = getConfig();
+  const searchParams = await dropRedundantTitle(originalParams);
   const t = (searchParams.get("t") || "search").toLowerCase();
   const { imdbId, titleOnlyQ, unsupportedIdOnly, filters } = extractSearchInputs(searchParams);
 

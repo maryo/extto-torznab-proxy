@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Season Packs (`src/torznab.js`, `src/search-query.js`)**: A season search now also looks for `Season 2` besides `S02`, by IMDb ID and by title. The search by IMDb ID alone, which finds packs of the whole series, comes last.
+- **Title Sent with an IMDb ID (`src/torznab.js`)**: When the query text is just the title of the given IMDb ID, it is left out, so all searches above run. Other text, such as `2160p`, still narrows the search.
 - **Results of Other Shows (`src/torznab.js`)**: When searching by IMDb ID, title results linked to a different ID are dropped, results without an ID are kept.
 - **File Count (`src/parser.js`, `src/torznab.js`)**: Results include the number of files (`files` attribute), shown by Prowlarr.
 - **Parallel Magnets via Prowlarr (`src/parser.js`, `src/utils.js`)**: The new option `uniqueDownloadHosts` (off by default) gives every download link its own `127.x.x.x` address, because Prowlarr waits 2 seconds between requests to one host. Only for Prowlarr on the same computer.
