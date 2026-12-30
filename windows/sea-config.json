@@ -1,0 +1,9 @@
+{
+  "main": "dist/bundle.js",
+  "output": "dist/extto-torznab-proxy.exe",
+  "disableExperimentalSEAWarning": true,
+  "assets": {
+    "styles.css": "src/ui/styles.css",
+    "client.js": "src/ui/client.js"
+  }
+}

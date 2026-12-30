@@ -4,6 +4,7 @@
 
 - **Completion of Cut Release Names (`src/full-title.js`)**: Names imported from TPB are cut at 75 characters (`...H 264-pl`). `/api` completes them (`...H 264-playWEB`) from release groups and sibling episodes in the same results, and otherwise from the file list on the detail page (including season packs). At most `maxTitleLookups` (default 3) detail pages are opened per request (10 seconds in total), and results are cached for 7 days. `completeCutTitles: false` turns it off; both are in the Web UI.
 - **Sorting via Prowlarr Additional Parameters (`src/search-query.js`)**: `&sort=seed&order=desc` now applies to searches only; RSS Sync keeps returning the newest uploads.
+- **Windows Services without Docker (`package.json`, `windows/`)**: `npm run build:exe` builds a single dependency-free executable, and `windows/` contains WinSW definitions for the proxy and FlareSolverr.
 
 ## 1.1.3 — 2026-12-31
 

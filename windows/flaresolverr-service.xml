@@ -1,0 +1,24 @@
+<service>
+    <id>extto-torznab-proxy-flaresolverr</id>
+    <name>EXT Torznab Proxy FlareSolverr</name>
+    <description>FlareSolverr for EXT Torznab Proxy (127.0.0.1:8191)</description>
+    <executable>%BASE%\flaresolverr.cmd</executable>
+    <stopexecutable>%SystemRoot%\System32\taskkill.exe</stopexecutable>
+    <stoparguments>/f /fi "USERNAME eq extto-torznab-proxy-flaresolverr" /im flaresolverr.exe /im chromedriver.exe /im chrome.exe</stoparguments> <!-- also stops detached Chrome -->
+    <env name="HOST" value="127.0.0.1"/>
+    <env name="LANG" value="en_US"/> <!-- needed to detect the Cloudflare page -->
+    <env name="TEMP" value="%BASE%\temp"/>
+    <env name="TMP" value="%BASE%\temp"/>
+    <onfailure action="restart" delay="10 sec"/>
+    <logpath>%BASE%\logs</logpath>
+
+    <serviceaccount> <!-- own account, so that only its own Chrome gets killed -->
+        <domain>NT SERVICE</domain>
+        <user>extto-torznab-proxy-flaresolverr</user>
+    </serviceaccount>
+
+    <log mode="roll-by-size">
+        <sizeThreshold>5120</sizeThreshold>
+        <keepFiles>2</keepFiles>
+    </log>
+</service>

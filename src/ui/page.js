@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const sea = require("node:sea");
 const { getConfig } = require("../config");
 const { htmlEscape, normalizeBaseUrl } = require("../utils");
 const { searchCache, magnetCache } = require("../cache");
@@ -15,8 +16,10 @@ const {
 } = require("../warm");
 const { SUPPORTED_UI_LANGS, UI_I18N } = require("./i18n");
 
-const UI_STYLES = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
-const CLIENT_SCRIPT = fs.readFileSync(path.join(__dirname, "client.js"), "utf8");
+// The single executable (npm run build:exe) carries these files as assets
+const readAsset = name => (sea.isSea() ? sea.getAsset(name, "utf8") : fs.readFileSync(path.join(__dirname, name), "utf8"));
+const UI_STYLES = readAsset("styles.css");
+const CLIENT_SCRIPT = readAsset("client.js");
 
 function settingsHtml(message = "") {
   const config = getConfig();

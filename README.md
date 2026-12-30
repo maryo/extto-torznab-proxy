@@ -85,6 +85,28 @@ CONFIG_DIR=./config FLARESOLVERR_URL=http://127.0.0.1:8191/v1 npm start
 
 `CONFIG_DIR` defaults to `/config`, so set it to a writable directory when running outside Docker.
 
+### Windows Services without Docker
+
+Requires installed **Google Chrome**, the Windows build of [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr/releases) and [WinSW 2.x](https://github.com/winsw/winsw/releases) (`WinSW-x64.exe`).
+
+1. Build the executable on Windows with Node.js 25.5+ (not needed afterwards): `npm install` and `npm run build:exe` create `dist\extto-torznab-proxy.exe`.
+2. Put everything into one folder:
+
+   ```text
+   extto-torznab-proxy.exe
+   extto-torznab-proxy-service.exe    (renamed copy of WinSW-x64.exe)
+   extto-torznab-proxy-service.xml    (from windows\)
+   flaresolverr-service.exe           (renamed copy of WinSW-x64.exe)
+   flaresolverr-service.xml           (from windows\)
+   flaresolverr.cmd                   (from windows\)
+   install.cmd, uninstall.cmd         (from windows\)
+   flaresolverr.exe, _internal\       (from the FlareSolverr archive)
+   ```
+
+3. Run `install.cmd` as administrator. It installs both services and starts them; `uninstall.cmd` stops and removes them and keeps your settings.
+
+The proxy listens on `http://localhost:8998` and keeps its settings in `config.json` in the same folder. Since December 2026 FlareSolverr 3.5.2 often fails the Cloudflare check with its bundled Chromium ([FlareSolverr#1835](https://github.com/FlareSolverr/FlareSolverr/issues/1835)), while the installed Chrome passed in our tests. `flaresolverr.cmd` therefore deletes the bundled `_internal\chrome` folder before each start, which makes FlareSolverr use the installed Chrome. If searches fail after a major Chrome update, restart `extto-torznab-proxy-flaresolverr`.
+
 ### Then
 
 Open `http://YOUR_HOST_IP:8998/`, copy your API key, and [connect your client](#client-setup).

@@ -19,7 +19,11 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "build:exe": "esbuild server.js --bundle --platform=node --outfile=dist/bundle.js && node --build-sea windows/sea-config.json"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   },
   "license": "MIT",
   "engines": {

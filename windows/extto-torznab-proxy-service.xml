@@ -1,0 +1,21 @@
+<service>
+    <id>extto-torznab-proxy</id>
+    <name>EXT Torznab Proxy</name>
+    <description>Torznab gateway for EXT.to (http://localhost:8998)</description>
+    <depend>extto-torznab-proxy-flaresolverr</depend>
+    <executable>%BASE%\extto-torznab-proxy.exe</executable>
+    <env name="CONFIG_DIR" value="%BASE%"/>
+    <env name="FLARESOLVERR_URL" value="http://127.0.0.1:8191/v1"/>
+    <onfailure action="restart" delay="10 sec"/>
+    <logpath>%BASE%\logs</logpath>
+
+    <serviceaccount>
+        <domain>NT AUTHORITY</domain>
+        <user>LocalService</user>
+    </serviceaccount>
+
+    <log mode="roll-by-size">
+        <sizeThreshold>5120</sizeThreshold>
+        <keepFiles>2</keepFiles>
+    </log>
+</service>
