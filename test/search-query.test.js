@@ -180,6 +180,17 @@ test("extractSearchInputs and buildBrowsePath: routes Sonarr/Radarr/Prowlarr RSS
   assert.equal(tmdbOnly.unsupportedIdOnly, true);
   assert.equal(tmdbOnly.isRssSync, false);
 
+  // Prowlarr "Additional Parameters" (&sort=seed&order=desc) apply to searches, never to RSS Sync
+  const browse = qs => {
+    const input = srv.extractSearchInputs(new URLSearchParams(qs));
+    return [input.isRssSync, srv.buildBrowsePath(input.q, input.imdbId, input.filters)];
+  };
+  const extra = "&sort=seed&order=desc";
+  assert.deepEqual(browse(`t=search&cat=2000,5000${extra}`), browse("t=search&cat=2000,5000"));
+  assert.deepEqual(browse(`t=tvsearch&cat=5000${extra}`), browse("t=tvsearch&cat=5000"));
+  assert.match(browse(`t=search&q=dune${extra}`)[1], /q=dune&.*sort=seed&order=desc/);
+  assert.match(browse(`t=search&user_nick=PSA${extra}`)[1], /user_nick=PSA&sort=seed/);
+
   // Disabled {ImdbId:...} brace token must NOT fall into RSS Sync
   const prevImdb = srv.getConfig().enableImdbSearch;
   try {

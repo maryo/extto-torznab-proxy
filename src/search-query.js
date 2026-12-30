@@ -226,7 +226,9 @@ function extractSearchInputs(params) {
   const unsupportedIdOnly = !rawQ && !imdbId && !filters.hasFilters && (hasOtherExternalId || hasDisabledImdbOnly || hadIgnoredImdbToken);
 
   const tvToken = unsupportedIdOnly ? "" : buildTvToken(params);
-  const isRssSync = !rawQ && !imdbId && !tvToken && !unsupportedIdOnly && !filters.hasFilters;
+  // Prowlarr's "Additional Parameters" also reach RSS Sync, where a bare sort must not replace the newest uploads
+  const onlySort = !(filters.userNick || filters.age || filters.extCat || filters.subCat || filters.page || filters.withAdult);
+  const isRssSync = !rawQ && !imdbId && !tvToken && !unsupportedIdOnly && onlySort;
 
   if (isRssSync) {
     const inferredExtCat = inferExtCatFromTorznabCat(params.get("cat") || "", params.get("t") || "");

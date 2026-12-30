@@ -357,7 +357,7 @@ Change settings in the Web UI, in `config.json` (`/config/config.json` in the co
 | :--- | :--- | :--- |
 | `user_nick` *(or `uploader`)* | `PSA`, `QxR`, `MeGusta`, ... | Filter uploads by EXT uploader nickname (`1`–`64` characters). |
 | `sort` | `age`, `seed`, `leech`, `size`, `files`, `comments` | Sort upstream results (also accepts aliases: `created`/`date`/`time` → `age`, `seeds`/`seeders` → `seed`, `leechs`/`leechers`/`peers` → `leech`). |
-| `order` | `desc`, `asc` | Sort direction (defaults to `desc` when `sort` is set). |
+| `order` | `desc`, `asc` | Sort direction (defaults to `desc` when `sort` is set). `sort`/`order` without `q` or another filter count as RSS Sync and return the newest uploads, so `&sort=seed&order=desc` is safe in Prowlarr's **Additional Parameters**. |
 | `age` | `0`, `1`, `2`, `3`, `4` | Upload time range (`0` = 24h, `1` = 3 days, `2` = 1 week, `3` = 2 weeks, `4` = 1 month). |
 | `ext_cat` *(or `site_cat`)* | `1`–`8`, `10` | Native EXT category ID (`1` = Movies, `2` = TV, `3` = Music, `4` = Games, `5` = Applications, `6` = Books, `7` = Anime, `8` = Other, `10` = XXX). Also accepted via `cat=1..8` or `cat=10`. |
 | `sub_cat` | `1`–`999` | Native EXT subcategory ID (e.g. `3` = Dual Audio, `53` = 4K/UHD, `65` = 3D). |
