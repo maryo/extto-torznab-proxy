@@ -524,7 +524,9 @@ function parseResults(html, req, baseOverride = "") {
     const leechersCell = extractRowCell(row, tds, "Leechs", 5);
 
     const size = parseSizeToBytes(sizeCell.text);
-    const files = Number(((filesCell.text || "0").replace(/,/g, "").match(/\d+/) || ["0"])[0]);
+    const listedFiles = Number(((filesCell.text || "0").replace(/,/g, "").match(/\d+/) || ["0"])[0]);
+    // EXT also lists packs with many files as "1", so 1 is treated as unknown
+    const files = listedFiles === 1 ? 0 : listedFiles;
     const seeders = Number(((seedersCell.text || "0").replace(/,/g, "").match(/\d+/) || ["0"])[0]);
     const leechers = Number(((leechersCell.text || "0").replace(/,/g, "").match(/\d+/) || ["0"])[0]);
 
