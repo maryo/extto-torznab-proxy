@@ -9,7 +9,7 @@ const { clearAllCaches } = require("../src/cache");
 
 const TOTAL_ROWS = 450;
 
-const EXTRA = { "imdb null 15000": 8000, "imdb Season 2": 5000, "Show S02": 6000, "Show Season 2": 7000 };
+const EXTRA = { "imdb null 15000": 8000, "imdb Season 2": 5000, "imdb Season 3": 9000, "Show S02": 6000, "Show Season 2": 7000 };
 
 function browseHtml(page, size, params) {
   const start = (page - 1) * size;
@@ -285,10 +285,10 @@ test("season search: packs of the whole series are kept for 30 minutes and share
     await search("t=tvsearch&imdbid=tt1234567&season=2");
     elapsed = 29 * 60 * 1000;
     let r = await search("t=tvsearch&imdbid=tt1234567&season=3", { keepCache: true });
-    assert.deepEqual(r.queries, ["S03", "Show S03", "Show Season 3"]);
+    assert.deepEqual(r.queries, ["S03", "Show S03", "Show Season 3", "Season 3"]);
     elapsed = 31 * 60 * 1000;
     r = await search("t=tvsearch&imdbid=tt1234567&season=4", { keepCache: true });
-    assert.deepEqual(r.queries, ["S04", "Show S04", "Show Season 4", null]);
+    assert.deepEqual(r.queries, ["S04", "Show S04", "Show Season 4", "Season 4", null]);
   });
 });
 
@@ -326,6 +326,11 @@ test("search pagination: loads further upstream pages only while offset+limit is
     assert.deepEqual(r.ids, merged.slice(0, 100));
     r = await search(`${imdb}&offset=100`);
     assert.deepEqual([r.queries.length, r.pages[4], r.ids], [5, "2x100", merged.slice(100, 200)]);
+
+    // A full page of a title search may miss packs of the show, so the season is searched by the ID too
+    r = await search("t=tvsearch&imdbid=tt1234567&season=3");
+    assert.deepEqual(r.queries, ["S03", "Show S03", "Show Season 3", "Season 3", null]);
+    assert.ok(range(9010, 10).every(id => r.ids.includes(id)));
 
     // An unknown title is replaced by Season 2 with the ID
     r = await search("t=tvsearch&imdbid=tt8888888&season=2");

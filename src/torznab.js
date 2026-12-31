@@ -410,9 +410,14 @@ async function searchTorznabItems(req, originalParams) {
       const title = normalizeTv ? normalizeSearchQueryText(info.title) : info.title;
       const suffix = t === "movie" && info.year ? info.year : q;
       // A title also matches other shows and movies, drop rows linked to a different IMDb ID
-      const fetchByTitle = async titleQ => (await fetchMore(titleQ, "")).filter(it => !it.imdbId || it.imdbId === imdbId);
-      lists.push(await fetchByTitle(`${title} ${suffix}`.trim()));
-      if (seasonQ) lists.push(dropOtherSeasons(await fetchByTitle(`${title} ${seasonQ}`)));
+      const dropOtherTitles = items => items.filter(it => !it.imdbId || it.imdbId === imdbId);
+      lists.push(dropOtherTitles(await fetchMore(`${title} ${suffix}`.trim(), "")));
+      if (seasonQ) {
+        const byTitle = await fetchMore(`${title} ${seasonQ}`, "");
+        lists.push(dropOtherSeasons(dropOtherTitles(byTitle)));
+        // A full page was cut off, for a title such as "3%" mostly after unrelated rows
+        if (byTitle.length >= MAX_PAGE_SIZE) lists.push(dropOtherSeasons(await fetchMore(seasonQ, imdbId)));
+      }
     } else if (seasonQ && !titleOnlyQ) {
       lists.push(dropOtherSeasons(await fetchMore(seasonQ, imdbId)));
     }
