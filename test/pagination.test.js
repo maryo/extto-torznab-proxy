@@ -239,7 +239,7 @@ test("/api: a client disconnect during page 1 stops follow-up fetches", async ()
   });
 });
 
-test("search pagination: hybrid IMDb first page reserves 50/25/25 slots", async () => {
+test("search pagination: every IMDb query gets up to 50 of the first results", async () => {
   let titleRows = 50;
   const rowsFor = params => {
     if (!params.get("imdb_id")) return rows(range(3000, titleRows));
@@ -249,13 +249,24 @@ test("search pagination: hybrid IMDb first page reserves 50/25/25 slots", async 
   await withRows(rowsFor, async search => {
     const query = "t=tvsearch&imdbid=tt1234567&season=2";
     let r = await search(query);
-    assert.deepEqual(r.ids, [...range(1000, 50), ...range(2000, 25), ...range(3000, 25)]);
+    assert.deepEqual(r.ids, [...range(1000, 50), ...range(3000, 50)]);
     assert.ok(r.items.every(i => (Number(i.id) < 3000 ? i.imdbId === "tt1234567" : !i.imdbId)));
 
     titleRows = 0;
     r = await search(query);
-    assert.deepEqual(r.ids, [...range(1000, 50), ...range(2000, 25), ...range(1050, 25)]);
+    assert.deepEqual(r.ids, [...range(1000, 50), ...range(2000, 50)]);
   }, { id: "tt1234567", l: "Some Show", y: 2020 });
+});
+
+test("search pagination: a page known from the additional searches does not stop the search", async () => {
+  const rowsFor = (params, page) => {
+    if (params.get("q") === "S02") return rows(range(page * 1000, 100));
+    return params.get("q") ? [] : rows(range(2000, 100));
+  };
+  await withRows(rowsFor, async search => {
+    const r = await search("t=tvsearch&imdbid=tt1234567&season=2&offset=200");
+    assert.deepEqual(r.ids, range(3000, 100));
+  });
 });
 
 test("hasBrowsePage: matches only a pager link to the exact page", () => {

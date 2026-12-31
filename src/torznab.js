@@ -42,7 +42,6 @@ const { completeCutTitles } = require("./full-title");
 
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 100;
-const SECONDARY_PAGE_SLOTS = 25;
 const MAX_FOLLOWUP_PAGES = 10;
 const MAX_FOLLOWUP_BUDGET_MS = 60000;
 
@@ -473,7 +472,11 @@ async function searchTorznabItems(req, originalParams) {
         page++;
         hasMore = hasBrowsePage(r.html, page);
 
-        if (parsed.length === parsedCount && !restart) break;
+        if (parsed.length === parsedCount) {
+          // The additional searches may have returned the whole page already
+          if (lists.length === 1 && !restart) break;
+          continue;
+        }
         unmatchedPages = filtered.length === filteredCount ? unmatchedPages + 1 : 0;
         if (catParam && !extCat && unmatchedPages >= 2) break;
       } catch (e) {
