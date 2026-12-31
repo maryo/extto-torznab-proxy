@@ -132,6 +132,9 @@ const UI_I18N = {
     stremioEnabled: "Enable built-in Stremio P2P addon",
     stremioEnabledHint: "Exposes /stremio/<apikey>/manifest.json so Stremio can query EXT streams directly without an external bridge.",
     stremioMaxStreams: "Stremio Max Streams",
+    completeCutTitles: "Complete cut release names",
+    completeCutTitlesHint: "Restores the missing end of TPB names cut at 75 characters.",
+    maxTitleLookups: "Max detail pages per search (cut names)",
     footer: "EXT Torznab Proxy runs locally. Keep this page inside your trusted network."
   },
   tr: {
@@ -265,6 +268,9 @@ const UI_I18N = {
     stremioEnabled: "Yerleşik Stremio P2P eklentisini etkinleştir",
     stremioEnabledHint: "Harici köprüye gerek kalmadan Stremio'nun EXT akışlarını doğrudan çekmesi için /stremio/<apikey>/manifest.json ucunu açar.",
     stremioMaxStreams: "Stremio Maksimum Akış",
+    completeCutTitles: "Kesilmiş sürüm adlarını tamamla",
+    completeCutTitlesHint: "75 karakterde kesilen TPB adlarının eksik sonunu geri getirir.",
+    maxTitleLookups: "Arama başına en fazla detay sayfası (kesik adlar)",
     footer: "EXT Torznab Proxy yerel ağda çalışır. Bu sayfayı güvenilir ağ içinde tutun."
   },
   es: {
@@ -398,6 +404,9 @@ const UI_I18N = {
     stremioEnabled: "Habilitar complemento P2P de Stremio integrado",
     stremioEnabledHint: "Expone /stremio/<apikey>/manifest.json para que Stremio consulte transmisiones EXT directamente sin puente externo.",
     stremioMaxStreams: "Máximo de streams Stremio",
+    completeCutTitles: "Completar nombres cortados",
+    completeCutTitlesHint: "Recupera el final que falta en los nombres de TPB cortados a 75 caracteres.",
+    maxTitleLookups: "Máx. de páginas de detalle por búsqueda (nombres cortados)",
     footer: "EXT Torznab Proxy se ejecuta localmente. Mantenga esta página dentro de su red de confianza."
   },
   ru: {
@@ -531,6 +540,9 @@ const UI_I18N = {
     stremioEnabled: "Включить встроенный P2P-аддон Stremio",
     stremioEnabledHint: "Открывает /stremio/<apikey>/manifest.json, чтобы Stremio получал потоки EXT напрямую без внешнего моста.",
     stremioMaxStreams: "Макс. потоков Stremio",
+    completeCutTitles: "Дополнять обрезанные названия",
+    completeCutTitlesHint: "Восстанавливает конец названий TPB, обрезанных до 75 символов.",
+    maxTitleLookups: "Макс. страниц деталей на поиск (обрезанные названия)",
     footer: "EXT Torznab Proxy работает локально. Держите эту страницу в доверенной сети."
   },
   pt: {
@@ -664,6 +676,9 @@ const UI_I18N = {
     stremioEnabled: "Ativar complemento P2P do Stremio integrado",
     stremioEnabledHint: "Expõe /stremio/<apikey>/manifest.json para o Stremio consultar streams EXT diretamente sem ponte externa.",
     stremioMaxStreams: "Máx. de streams Stremio",
+    completeCutTitles: "Completar nomes cortados",
+    completeCutTitlesHint: "Recupera o final em falta dos nomes do TPB cortados em 75 caracteres.",
+    maxTitleLookups: "Máx. de páginas de detalhes por busca (nomes cortados)",
     footer: "O EXT Torznab Proxy roda localmente. Mantenha esta página dentro da sua rede confiável."
   },
   fr: {
@@ -797,6 +812,9 @@ const UI_I18N = {
     stremioEnabled: "Activer l'extension P2P Stremio intégrée",
     stremioEnabledHint: "Expose /stremio/<apikey>/manifest.json afin que Stremio récupère les flux EXT directement sans pont externe.",
     stremioMaxStreams: "Flux max. Stremio",
+    completeCutTitles: "Compléter les noms tronqués",
+    completeCutTitlesHint: "Rétablit la fin manquante des noms TPB tronqués à 75 caractères.",
+    maxTitleLookups: "Pages de détail max. par recherche (noms tronqués)",
     footer: "EXT Torznab Proxy fonctionne localement. Gardez cette page au sein de votre réseau de confiance."
   },
   de: {
@@ -930,6 +948,9 @@ const UI_I18N = {
     stremioEnabled: "Integriertes Stremio-P2P-Addon aktivieren",
     stremioEnabledHint: "Stellt /stremio/<apikey>/manifest.json bereit, damit Stremio EXT-Streams direkt ohne externe Brücke abfragen kann.",
     stremioMaxStreams: "Max. Stremio-Streams",
+    completeCutTitles: "Abgeschnittene Namen vervollständigen",
+    completeCutTitlesHint: "Ergänzt das fehlende Ende von TPB-Namen, die nach 75 Zeichen abgeschnitten sind.",
+    maxTitleLookups: "Max. Detailseiten pro Suche (abgeschnittene Namen)",
     footer: "EXT Torznab Proxy läuft lokal. Halten Sie diese Seite in Ihrem vertrauenswürdigen Netzwerk."
   },
   pl: {
@@ -1063,6 +1084,9 @@ const UI_I18N = {
     stremioEnabled: "Włącz wbudowany dodatek P2P Stremio",
     stremioEnabledHint: "Udostępnia /stremio/<apikey>/manifest.json, aby Stremio pobierał strumienie EXT bezpośrednio bez zewnętrznego mostka.",
     stremioMaxStreams: "Maks. strumieni Stremio",
+    completeCutTitles: "Uzupełniaj ucięte nazwy",
+    completeCutTitlesHint: "Przywraca brakującą końcówkę nazw z TPB uciętych do 75 znaków.",
+    maxTitleLookups: "Maks. stron szczegółów na wyszukiwanie (ucięte nazwy)",
     footer: "EXT Torznab Proxy działa lokalnie. Udostępniaj tę stronę wyłącznie w zaufanej sieci."
   }
 };

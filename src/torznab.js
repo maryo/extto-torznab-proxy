@@ -36,6 +36,7 @@ const {
   extractSearchPageTokens,
   normalizeMagnet
 } = require("./magnet");
+const { completeCutTitles } = require("./full-title");
 
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 100;
@@ -498,7 +499,7 @@ async function handleApi(req, res, u) {
     }
 
     try {
-      const items = await searchTorznabItems(req, u.searchParams);
+      const items = await completeCutTitles(await searchTorznabItems(req, u.searchParams));
 
       if (isJson) {
         return send(res, 200, "application/json; charset=utf-8", JSON.stringify(torznabResultsJson(items), null, 2));

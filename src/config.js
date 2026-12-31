@@ -29,6 +29,8 @@ const DEFAULT_CONFIG = {
   stripSeasonFromSearch: true,
   enableImdbSearch: true,
   tryDirectFirst: false,
+  completeCutTitles: true,
+  maxTitleLookups: 3,
   magnetEnclosures: false,
   stremioEnabled: true,
   stremioMaxStreams: 8
@@ -129,6 +131,15 @@ function applyEnvOverrides(cfg, env = process.env) {
     next.stremioMaxStreams = Math.min(25, positiveInt(env.STREMIO_MAX_STREAMS, next.stremioMaxStreams || 8, 1));
   }
 
+  if (typeof env.COMPLETE_CUT_TITLES === "string" && env.COMPLETE_CUT_TITLES.trim()) {
+    const v = env.COMPLETE_CUT_TITLES.trim().toLowerCase();
+    if (v === "true" || v === "1") next.completeCutTitles = true;
+    else if (v === "false" || v === "0") next.completeCutTitles = false;
+  }
+  if (typeof env.MAX_TITLE_LOOKUPS === "string" && env.MAX_TITLE_LOOKUPS.trim()) {
+    next.maxTitleLookups = positiveInt(env.MAX_TITLE_LOOKUPS, next.maxTitleLookups ?? 3, 0, 10);
+  }
+
   return next;
 }
 
@@ -211,6 +222,8 @@ function parseForm(body) {
     stripSeasonFromSearch: boolFromForm(p.get("stripSeasonFromSearch")),
     enableImdbSearch: boolFromForm(p.get("enableImdbSearch")),
     tryDirectFirst: boolFromForm(p.get("tryDirectFirst")),
+    completeCutTitles: boolFromForm(p.get("completeCutTitles")),
+    maxTitleLookups: positiveInt(p.get("maxTitleLookups") || undefined, config.maxTitleLookups ?? 3, 0, 10),
     magnetEnclosures: boolFromForm(p.get("magnetEnclosures")),
     stremioEnabled: boolFromForm(p.get("stremioEnabled")),
     stremioMaxStreams: positiveInt(p.get("stremioMaxStreams"), config.stremioMaxStreams || 8, 1, 25),

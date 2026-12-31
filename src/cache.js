@@ -2,6 +2,7 @@ const searchCache = new Map();
 const magnetCache = new Map();
 const imdbTitleCache = new Map();
 const searchTokenCache = new Map();
+const fullTitleCache = new Map();
 
 function setLimitedCache(map, key, value, maxItems, ttlMs) {
   const now = Date.now();
@@ -91,6 +92,10 @@ function clearExpiredCache() {
     }
   }
 
+  for (const [key, value] of fullTitleCache.entries()) {
+    if (now > value.expiresAt) fullTitleCache.delete(key);
+  }
+
   return { removedSearches, removedMagnets, removedImdbTitles, removedSearchTokens };
 }
 
@@ -103,6 +108,7 @@ function clearAllCaches() {
   magnetCache.clear();
   imdbTitleCache.clear();
   searchTokenCache.clear();
+  fullTitleCache.clear();
   return { clearedSearches, clearedMagnets, clearedImdbTitles, clearedSearchTokens };
 }
 
@@ -111,6 +117,7 @@ module.exports = {
   magnetCache,
   imdbTitleCache,
   searchTokenCache,
+  fullTitleCache,
   setLimitedCache,
   getCache,
   clearExpiredCache,

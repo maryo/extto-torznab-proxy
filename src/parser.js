@@ -29,6 +29,8 @@ function getTds(row) {
   return out;
 }
 
+// Keeps the release name as published. The site wraps matched search words in inline tags
+// ("<span>Show</span>.<span>S01</span>.1080p"), so those must vanish without leaving spaces.
 function normalizeTitle(s) {
   return formatReadableTitle(stripTags(s));
 }
@@ -528,6 +530,8 @@ function parseResults(html, req, baseOverride = "") {
     const downloadUrl = `${publicBase}/download?id=${encodeURIComponent(id)}&path=${encodeURIComponent(relPath)}`;
     const commentsUrl = effectiveBase + relPath;
     const rowImdbId = extractRowImdbId(row);
+    const uploader = (row.match(/\bdata-uc=["']nick:([^"']+)["']/i) || [])[1] || "";
+    const source = ((row.match(/\/img\/source\/([\w-]+)\./i) || [])[1] || "").toLowerCase();
 
     items.push({
       id,
@@ -540,6 +544,8 @@ function parseResults(html, req, baseOverride = "") {
       seeders,
       leechers,
       imdbId: rowImdbId,
+      uploader,
+      source,
       pubDate: parseDateToRfc822(ageCell.text, Date.now(), ageCell.title)
     });
   }

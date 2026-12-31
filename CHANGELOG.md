@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Completion of Cut Release Names (`src/full-title.js`)**: Names imported from TPB are cut at 75 characters (`...H 264-pl`). `/api` completes them (`...H 264-playWEB`) from release groups and sibling episodes in the same results, and otherwise from the file list on the detail page (including season packs). At most `maxTitleLookups` (default 3) detail pages are opened per request (10 seconds in total), and results are cached for 7 days. `completeCutTitles: false` turns it off; both are in the Web UI.
+
 ## 1.1.3 — 2026-12-31
 
 - **Byparr / Stateless Solver Compatibility (`src/flaresolverr.js`, `src/warm.js`, `server.js`, `src/ui/*`)** ([Issue #9](https://github.com/huseyincig/extto-torznab-proxy/issues/9)):

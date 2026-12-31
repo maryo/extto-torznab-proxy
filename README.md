@@ -101,7 +101,7 @@ Open `http://YOUR_HOST_IP:8998/`, copy your API key, and [connect your client](#
 - **Mirror Failover:** switches to backup mirrors on errors, timeouts, or challenged pages. Direct HTTP can optionally be tried first.
 - **FlareSolverr and Byparr:** persistent sessions or automatic stateless requests, with Cloudflare warm cycles handled for you.
 - **Fast magnet resolution:** uses search-page tokens, with detail-page fallback. Optional `magnetEnclosures` puts cached magnets in `<enclosure>`.
-- **Raw release titles:** Torznab keeps names as published on EXT, including dots and underscores.
+- **Raw release titles:** Torznab keeps names as published on EXT, including dots and underscores. Release names from TPB, which are cut at 75 characters, are completed when possible.
 - **Stremio P2P addon:** built in, plus `infohash` / `magneturl` attributes for Debrid bridges.
 - **qBittorrent:** one-click Search Plugin and an RSS & Filtered Feed URL Builder.
 - **Web UI in 8 languages** (131 keys each): settings, live status, and maintenance actions.
@@ -251,11 +251,13 @@ Change settings in the Web UI, in `config.json` (`/config/config.json` in the co
 | `STREMIO_ENABLED` | `true` | Enables or disables the built-in Stremio P2P addon (`/stremio/<apikey>/manifest.json`). |
 | `STREMIO_MAX_STREAMS` | `8` | Maximum number of top-seeded streams resolved per Stremio movie/episode request (`1`–`25`). |
 | `MAGNET_ENCLOSURES` | `false` | Set `true` to use already-cached `magnet:` URIs as Torznab `<enclosure>` URLs (see `magnetEnclosures`). |
+| `COMPLETE_CUT_TITLES` | `true` | Overrides `completeCutTitles` (`true`/`false`). |
+| `MAX_TITLE_LOOKUPS` | `3` | Overrides `maxTitleLookups` (`0`–`10`). |
 
 </details>
 
 <details>
-<summary><strong><code>config.json</code> example and all 23 keys</strong></summary>
+<summary><strong><code>config.json</code> example and all 25 keys</strong></summary>
 
 ```json
 {
@@ -274,6 +276,8 @@ Change settings in the Web UI, in `config.json` (`/config/config.json` in the co
   "magnetEnclosures": false,
   "stremioEnabled": true,
   "stremioMaxStreams": 8,
+  "completeCutTitles": true,
+  "maxTitleLookups": 3,
   "warmEnabled": true,
   "warmQuery": "warm",
   "warmIntervalMinutes": 10,
@@ -302,6 +306,8 @@ Change settings in the Web UI, in `config.json` (`/config/config.json` in the co
 | `magnetEnclosures` | `false` | Optional: uses the normalized `magnet:?` URI as the Torznab XML / `o=json` `<enclosure>` URL, **only for magnets already in the cache** (no extra upstream lookups). Useful for VPN-namespaced download clients (e.g. behind Gluetun) that may not reach the proxy's `/download` URL. Uncached results still use `/download`; `<link>`, `magneturl`, and `infohash` are unchanged. |
 | `stremioEnabled` | `true` | Enables or disables the built-in Stremio P2P addon (`/stremio/<apikey>/manifest.json`). |
 | `stremioMaxStreams` | `8` | Maximum number of top-seeded streams resolved per Stremio movie/episode request (`1`–`25`). |
+| `completeCutTitles` | `true` | Completes TPB release names cut at 75 characters from other results or the torrent's file list. `false` returns them as listed. |
+| `maxTitleLookups` | `3` | Maximum torrent detail pages opened per search to complete cut names (`0`–`10`). `0` uses only the results themselves, without extra requests. |
 | `warmEnabled` | `true` | Enables periodic background warming to keep the Cloudflare session active. Periodic runs are skipped in stateless mode. |
 | `warmQuery` | `"warm"` | Fallback search term used by the warm timer and empty queries. |
 | `warmIntervalMinutes` | `10` | Minutes since the last successful FlareSolverr page fetch before a background warm run (`1`–`1440`). |

@@ -194,6 +194,13 @@ ${UI_STYLES}
             <small data-i18n="tryDirectFirstHint">Optional: attempts a direct fetch first and falls back to the persistent FlareSolverr session on Cloudflare challenge.</small>
           </div>
         </div>
+        <div class="check">
+          <input id="completeCutTitles" type="checkbox" name="completeCutTitles" ${c.completeCutTitles !== false ? "checked" : ""}>
+          <div>
+            <label for="completeCutTitles" data-i18n="completeCutTitles">Complete cut release names</label>
+            <small data-i18n="completeCutTitlesHint">Restores the missing end of TPB names cut at 75 characters.</small>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -249,6 +256,11 @@ ${UI_STYLES}
         <div class="field">
           <label data-i18n="stremioMaxStreams">Stremio Max Streams</label>
           <input type="number" min="1" max="25" name="stremioMaxStreams" value="${htmlEscape(c.stremioMaxStreams || 8)}">
+        </div>
+
+        <div class="field">
+          <label data-i18n="maxTitleLookups">Max detail pages per search (cut names)</label>
+          <input type="number" min="0" max="10" name="maxTitleLookups" value="${htmlEscape(c.maxTitleLookups ?? 3)}">
         </div>
       </div>
 
