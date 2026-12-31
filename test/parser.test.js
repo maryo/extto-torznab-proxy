@@ -400,7 +400,7 @@ test("isOtherSeason: only titles that clearly name other seasons", () => {
     "Show (2012-2013) [Sezon 5] [MULTi]", "Show Saison 1 FRENCH", "Show Staffel 4 German", "Show Stagione 01-02", "Show Temporada 2"];
   const kept = ["Show S03E01", "Show.S03.COMPLETE", "Show S01-S04 (1080p)", "Show - Season 01-04 (2016-2020)", "Show Season 1 to 4", "Show S01S02S03",
     "Show S01, S02, S03", "Show.S01.S04.1080p", "Show.Season.1.-.4.1080p", "Show Season 1 až 4", "Show S01E01-S04E10", "Show S01 Complete Box Set", "Show Seasons 1 2 3", "Show Season: 3 / Episodes: 1-8", "Show Complete Series S01", "Show 1080p", "Show S1+3", "DTS2 Show", "Show Season 1 2 3 4 5 - group", "Show Complete 1080p x265-H4S5S", "Show eps1 6v1ew-s0urce 1080p", "Show (S01)(S02)(S03)",
-    "Show [Sezon 3]", "Show saison 1 à 5", "Show Staffel 1 bis 4", "Show Temporada 1 a 14", "Show Stagione 01-05", "Show 3. Staffel 1-2", "Show 1ª Temporada", "Show S01--05 MULTi", "Show S01-05e01-62"];
+    "Show [Sezon 3]", "Show saison 1 à 5", "Show Staffel 1 bis 4", "Show Temporada 1 a 14", "Show Stagione 01-05", "Show 3. Staffel 1-2", "Show 1ª Temporada", "Show S01--05 MULTi", "Show S01 --- S05", "Show S01-05e01-62"];
   for (const title of other) assert.equal(isOtherSeason(title, 3), true, title);
   for (const title of kept) assert.equal(isOtherSeason(title, 3), false, title);
 });

@@ -561,21 +561,22 @@ function parseResults(html, req, baseOverride = "") {
   return items;
 }
 
-// "S01", "S01E02", "S01S02", "Season: 1", "Season 1 2 3", "S01-S04", but not the "s" in "H4S5S" or "s0urce"
-// Polish, Turkish, Croatian, Romanian, French, German, Spanish, Portuguese, Italian, Dutch, Swedish, Danish, Norwegian.
-// Not after a number, "5. Staffel 1-8" is season 5 and its episodes 1-8.
-const FOREIGN_SEASON = "(?<!(?<!\\d)\\d{1,2}[\\s._ªº°-]*)(?:sezon(?:a|ul)?|saison|staffel|temporada|stagione|seizoen|säsong|sæson|sesong)";
+// The word for season in Polish, Turkish, Croatian, Romanian, French, German, Spanish, Portuguese, Italian, Dutch, Swedish,
+// Danish and Norwegian. Not after a number, "5. Staffel 1-8" is season 5 and its episodes 1-8.
+const FOREIGN_SEASON = "(?<!(?<!\\d)\\d{1,2}[ªº° ]*)(?:sezon(?:a|ul)?|saison|staffel|temporada|stagione|seizoen|säsong|sæson|sesong)";
 const SEASON_WORD = `(?:season|${FOREIGN_SEASON})`;
+// "S01", "S01E02", "S01S02", "Season 1", "Season 1 2 3", "S01 S04", "Season 1 to 4", but not the "s" in "H4S5S" or "s0urce"
 const SEASON_RE = new RegExp(
-  `(?<![a-z])(?:${SEASON_WORD}[\\s._:]*|s)(\\d{1,2})(?!\\d|(?!ep?\\d|s\\d)[a-z])` +
-  `((?:[\\s._]*(?:[-–~,&+/]{1,2}|to|and|až|a|à|al|bis|et|und|y)?[\\s._]*(?:${SEASON_WORD}[\\s._]*|s)?\\d{1,2}(?!\\d|(?!ep?\\d)[a-z]))*)`,
+  `(?<![a-z])(?:${SEASON_WORD} ?|s)(\\d{1,2})(?!\\d|(?!ep?\\d|s\\d)[a-z])` +
+  `((?: ?(?:(?:to|and|až|a|à|al|bis|et|und|y) ?)?(?:${SEASON_WORD} ?|s)?\\d{1,2}(?!\\d|(?!ep?\\d)[a-z]))*)`,
   "gi"
 );
-const WHOLE_SERIES_RE = /\b(?:seasons|saisons|temporadas|stagioni|staffeln|int[eé]grale?|collection|box[\s._-]*set|(?:complete|full|entire)[\s._-]+series)\b|kompletn[ií][\s._-]+seri[aá]l/i;
+const WHOLE_SERIES_RE = /\b(?:seasons|saisons|temporadas|stagioni|staffeln|int[eé]grale?|collection|box ?set|(?:complete|full|entire) series)\b|kompletn[ií] seri[aá]l/i;
 
-// True only for a title that clearly names other seasons, packs such as "S01-S04" count as all seasons within
+// True only for a title that clearly names other seasons. The lowest and the highest number count as a range,
+// so "S01-S04" and "S01, S04" are kept for season 2.
 function isOtherSeason(title, season) {
-  const text = String(title || "");
+  const text = String(title || "").replace(/[\s._:,&+/~–-]+/g, " ");
   if (WHOLE_SERIES_RE.test(text)) return false;
 
   const named = [...text.matchAll(SEASON_RE)].flatMap(m => [m[1], ...(m[2].match(/\d+/g) || [])]).map(Number);
