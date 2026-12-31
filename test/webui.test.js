@@ -84,10 +84,10 @@ test("magnetEnclosures: MAGNET_ENCLOSURES env override and settings form checkbo
   assert.equal(srv.parseForm("").magnetEnclosures, false);
 });
 
-test("magnetEnclosures: Web UI checkbox state, /health field and 131 i18n keys per language", async () => {
+test("magnetEnclosures: Web UI checkbox state, /health field and 138 i18n keys per language", async () => {
   for (const code of srv.SUPPORTED_UI_LANGS) {
     const dict = srv.UI_I18N[code];
-    assert.equal(Object.keys(dict).length, 131, code);
+    assert.equal(Object.keys(dict).length, 138, code);
     assert.ok(dict.magnetEnclosures && dict.magnetEnclosuresHint, code);
   }
 

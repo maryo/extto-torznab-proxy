@@ -137,7 +137,7 @@ test("Stremio: stream titles keep <...> that belongs to the release name", async
   });
 });
 
-test("hybrid IMDb search: title rows keep only their own linked IMDb ID", async () => {
+test("hybrid IMDb search: title rows never get the requested IMDb ID, those linked to another one are dropped", async () => {
   const imdbLink = id => `<a href="/browse/?sort=age&amp;imdb_id=${id}">IMDb</a>`;
   const rows = params => (params.get("imdb_id")
     ? row(1, "Primary", imdbLink("tt0000001"))
@@ -150,7 +150,7 @@ test("hybrid IMDb search: title rows keep only their own linked IMDb ID", async 
       : realFetch(url, opts));
     try {
       const items = await searchTorznabItems({ headers: { host: "x" } }, new URLSearchParams("t=movie&imdbid=tt1234567"));
-      assert.deepEqual(items.map(i => [i.id, i.imdbId]), [["1", "tt1234567"], ["2", "tt7654321"], ["3", ""]]);
+      assert.deepEqual(items.map(i => [i.id, i.imdbId]), [["1", "tt1234567"], ["3", ""]]);
     } finally {
       globalThis.fetch = realFetch;
     }
