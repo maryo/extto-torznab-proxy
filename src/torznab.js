@@ -382,9 +382,9 @@ async function searchTorznabItems(req, originalParams) {
   const primaryRes = await fetchBrowse(q, imdbId, primaryFilters);
   let parsed = parseResults(primaryRes.html, req, primaryRes.baseUrl).map(it => (imdbId ? { ...it, imdbId } : it));
 
-  const fetchMore = async (moreQ, moreImdbId) => {
+  const fetchMore = async (moreQ, moreImdbId, moreFilters = primaryFilters) => {
     try {
-      const r = await fetchBrowse(moreQ, moreImdbId, primaryFilters);
+      const r = await fetchBrowse(moreQ, moreImdbId, moreFilters);
       return parseResults(r.html, req, r.baseUrl).map(it => (moreImdbId ? { ...it, imdbId: moreImdbId } : it));
     } catch (e) {
       warn("[api] secondary fetch ignored:", e.message || e);
@@ -416,7 +416,11 @@ async function searchTorznabItems(req, originalParams) {
     }
 
     // Packs of the whole series, such as "S01-S05"
-    if (seasonQ && !titleOnlyQ) lists.push(dropOtherSeasons(await fetchMore("", imdbId)));
+    if (seasonQ && !titleOnlyQ) {
+      lists.push(dropOtherSeasons(await fetchMore("", imdbId)));
+      // Single episodes fill the first page of long shows, packs have the most files
+      lists.push(dropOtherSeasons(await fetchMore("", imdbId, { ...primaryFilters, sort: "files", order: "desc" })));
+    }
   } else if (seasonQ && !filters.page) {
     lists.push(dropOtherSeasons(await fetchMore(seasonQ, "")));
   }
