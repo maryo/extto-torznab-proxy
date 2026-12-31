@@ -1,8 +1,7 @@
 const { getConfig } = require("./config");
-const { log, warn, decodeEntities } = require("./utils");
+const { log, warn, decodeEntities, stripTags } = require("./utils");
 const { fullTitleCache, setLimitedCache, getCache } = require("./cache");
 const { withFsLock, fetchPageWithFailover } = require("./flaresolverr");
-const { normalizeTitle } = require("./parser");
 const { extractDetailTokens } = require("./magnet");
 
 // Names imported from TPB are cut at 75 characters; other sources keep the whole name.
@@ -32,7 +31,7 @@ function findFullTitle(html, item) {
     }
     const video = file.split("/").pop().match(/^(.+)\.(?:mkv|mp4|avi|m4v|ts|m2ts|wmv|mov|webm|iso)$/i);
     if (!video) continue;
-    const name = normalizeTitle(video[1]);
+    const name = stripTags(video[1], "");
     if (!/\bsample$/i.test(name)) names.add(name);
   }
 

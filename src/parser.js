@@ -29,8 +29,6 @@ function getTds(row) {
   return out;
 }
 
-// Keeps the release name as published. The site wraps matched search words in inline tags
-// ("<span>Show</span>.<span>S01</span>.1080p"), so those must vanish without leaving spaces.
 function normalizeTitle(s) {
   return formatReadableTitle(stripTags(s));
 }
