@@ -571,14 +571,11 @@ const SEASON_RE = new RegExp(
   `((?: ?(?:(?:to|and|až|a|à|al|bis|et|und|y) ?)?(?:${SEASON_WORD} ?|s)?\\d{1,2}(?!\\d|(?!ep?\\d)[a-z]))*)`,
   "gi"
 );
-const WHOLE_SERIES_RE = /\b(?:seasons|saisons|temporadas|stagioni|staffeln|int[eé]grale?|collection|box ?set|(?:complete|full|entire) series)\b|kompletn[ií] seri[aá]l/i;
 
 // True only for a title that clearly names other seasons. The lowest and the highest number count as a range,
 // so "S01-S04" and "S01, S04" are kept for season 2.
 function isOtherSeason(title, season) {
   const text = String(title || "").replace(/[\s._:,&+/~–-]+/g, " ");
-  if (WHOLE_SERIES_RE.test(text)) return false;
-
   const named = [...text.matchAll(SEASON_RE)].flatMap(m => [m[1], ...(m[2].match(/\d+/g) || [])]).map(Number);
   return named.length > 0 && (season < Math.min(...named) || season > Math.max(...named));
 }
