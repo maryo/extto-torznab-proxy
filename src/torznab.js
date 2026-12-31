@@ -44,8 +44,10 @@ const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 100;
 const MAX_FOLLOWUP_PAGES = 10;
 const MAX_FOLLOWUP_BUDGET_MS = 60000;
+const SERIES_PACK_TTL_MS = 30 * 60 * 1000;
+const MIN_SERIES_PACK_MB = 15000;
 
-async function fetchBrowse(q, imdbId = "", filters = null) {
+async function fetchBrowse(q, imdbId = "", filters = null, minTtlMs = 0) {
   const config = getConfig();
   const searchPath = buildBrowsePath(q, imdbId, filters);
   const effectiveBase = getEffectiveBaseUrl(config);
@@ -77,7 +79,7 @@ async function fetchBrowse(q, imdbId = "", filters = null) {
       r.baseUrl + searchPath,
       result,
       Number(config.maxSearchCacheItems || 100),
-      ttlMs
+      Math.max(ttlMs, minTtlMs)
     );
 
     const { searchPageToken, csrf } = extractSearchPageTokens(r.html);
@@ -379,12 +381,9 @@ async function searchTorznabItems(req, originalParams) {
 
   const q = buildSearchQuery(searchParams);
   const primaryFilters = filters.page ? filters : { ...filters, pageSize: MAX_PAGE_SIZE };
-  const primaryRes = await fetchBrowse(q, imdbId, primaryFilters);
-  let parsed = parseResults(primaryRes.html, req, primaryRes.baseUrl).map(it => (imdbId ? { ...it, imdbId } : it));
-
-  const fetchMore = async (moreQ, moreImdbId, moreFilters = primaryFilters) => {
+  const fetchMore = async (moreQ, moreImdbId, moreFilters = primaryFilters, minTtlMs = 0) => {
     try {
-      const r = await fetchBrowse(moreQ, moreImdbId, moreFilters);
+      const r = await fetchBrowse(moreQ, moreImdbId, moreFilters, minTtlMs);
       return parseResults(r.html, req, r.baseUrl).map(it => (moreImdbId ? { ...it, imdbId: moreImdbId } : it));
     } catch (e) {
       warn("[api] secondary fetch ignored:", e.message || e);
@@ -399,11 +398,12 @@ async function searchTorznabItems(req, originalParams) {
     const season = Number(q.match(/\bS(\d{2})\b/i)[1]);
     return items.filter(it => !isOtherSeason(it.title, season));
   };
+
+  const primaryRes = await fetchBrowse(q, imdbId, primaryFilters);
+  let parsed = parseResults(primaryRes.html, req, primaryRes.baseUrl).map(it => (imdbId ? { ...it, imdbId } : it));
   const lists = [parsed];
 
   if (imdbId) {
-    if (seasonQ && !titleOnlyQ) lists.push(dropOtherSeasons(await fetchMore(seasonQ, imdbId)));
-
     const info = titleOnlyQ ? null : await resolveImdbTitle(imdbId);
     if (info && info.title) {
       const normalizeTv = config.stripSeasonFromSearch !== false;
@@ -413,13 +413,15 @@ async function searchTorznabItems(req, originalParams) {
       const fetchByTitle = async titleQ => (await fetchMore(titleQ, "")).filter(it => !it.imdbId || it.imdbId === imdbId);
       lists.push(await fetchByTitle(`${title} ${suffix}`.trim()));
       if (seasonQ) lists.push(dropOtherSeasons(await fetchByTitle(`${title} ${seasonQ}`)));
+    } else if (seasonQ && !titleOnlyQ) {
+      lists.push(dropOtherSeasons(await fetchMore(seasonQ, imdbId)));
     }
 
-    // Packs of the whole series, such as "S01-S05"
+    // Packs such as "S01-S05". The minimum size leaves out single episodes, which would fill the page.
+    // The search is the same for every season, so it is cached longer.
     if (seasonQ && !titleOnlyQ) {
-      lists.push(dropOtherSeasons(await fetchMore("", imdbId)));
-      // Single episodes fill the first page of long shows, packs have the most files
-      lists.push(dropOtherSeasons(await fetchMore("", imdbId, { ...primaryFilters, sort: "files", order: "desc" })));
+      const packFilters = { ...primaryFilters, sort: "seed", order: "desc", minSizeMb: MIN_SERIES_PACK_MB };
+      lists.push(dropOtherSeasons(await fetchMore("", imdbId, packFilters, SERIES_PACK_TTL_MS)));
     }
   } else if (seasonQ && !filters.page) {
     lists.push(dropOtherSeasons(await fetchMore(seasonQ, "")));
